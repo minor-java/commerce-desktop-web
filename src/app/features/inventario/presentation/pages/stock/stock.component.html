@@ -23,15 +23,15 @@
       <thead>
         <tr>
           <th scope="col">Código barra</th>
-          <th scope="col">Stock disponible</th>
-          <th scope="col">Stock en combos</th>
-          <th scope="col">Stock total</th>
+          <th scope="col" class="col-num">Stock disponible</th>
+          <th scope="col" class="col-num">Stock en combos</th>
+          <th scope="col" class="col-num">Stock total</th>
           <th scope="col">Descripción</th>
           <th scope="col">Nombre</th>
-          <th scope="col">Contenido</th>
+          <th scope="col" class="col-num">Contenido</th>
           <th scope="col">Unidad</th>
-          <th scope="col">Precio venta</th>
-          <th scope="col">Costo promedio</th>
+          <th scope="col" class="col-num">Precio venta</th>
+          <th scope="col" class="col-num">Costo promedio</th>
           <th scope="col">Estado</th>
         </tr>
         <tr class="filter-row">
@@ -113,16 +113,22 @@
         } @else {
           @for (item of items(); track item.id) {
             <tr>
-              <td>{{ item.codigoBarra ?? '-' }}</td>
-              <td>{{ item.stock | number:'1.0-2' }}</td>
-              <td>{{ item.stockCombo | number:'1.0-2' }}</td>
-              <td>{{ (item.stock + item.stockCombo) | number:'1.0-2' }}</td>
+              <td>
+                <app-codigos-barras-celda
+                  [codigos]="item.codigosBarras"
+                  [nombre]="descripcion(item)"
+                  (ver)="productoCodigosBarras.set(item)"
+                />
+              </td>
+              <td class="col-num">{{ item.stock | number:'1.0-2' }}</td>
+              <td class="col-num">{{ item.stockCombo | number:'1.0-2' }}</td>
+              <td class="col-num">{{ (item.stock + item.stockCombo) | number:'1.0-2' }}</td>
               <td>{{ descripcion(item) }}</td>
               <td>{{ item.nombre ?? '-' }}</td>
-              <td>{{ item.presentacionValor != null ? (item.presentacionValor | number:'1.0-2') : '-' }}</td>
+              <td class="col-num">{{ item.presentacionValor != null ? (item.presentacionValor | number:'1.0-2') : '-' }}</td>
               <td>{{ item.presentacionUnidad ?? '-' }}</td>
-              <td>{{ item.precioVenta != null ? (item.precioVenta | number:'1.0-2') : '-' }}</td>
-              <td>{{ item.costoPromedio != null ? (item.costoPromedio | number:'1.0-2') : '-' }}</td>
+              <td class="col-num">{{ item.precioVenta != null ? (item.precioVenta | number:'1.0-2') : '-' }}</td>
+              <td class="col-num">{{ item.costoPromedio != null ? (item.costoPromedio | number:'1.0-2') : '-' }}</td>
               <td>
                 <span
                   class="badge"
@@ -152,3 +158,11 @@
     (sizeChange)="cambiarTamano($event)"
   ></app-pagination>
 </div>
+
+@if (productoCodigosBarras(); as producto) {
+  <app-codigos-barras-producto-dialog
+    [titulo]="descripcion(producto)"
+    [codigos]="producto.codigosBarras"
+    (cerrado)="productoCodigosBarras.set(null)"
+  />
+}

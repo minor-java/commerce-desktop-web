@@ -10,7 +10,10 @@
     </div>
   } @else {
     <div class="toolbar">
-      <h2>Historial de Ventas</h2>
+      <div class="toolbar__titulos">
+        <h2>Ventas de la caja actual</h2>
+        <p class="toolbar__desc">Historial de las ventas registradas en tu caja abierta: consulta el detalle, reimprime el ticket o devuelve productos.</p>
+      </div>
       <button class="btn-limpiar" type="button" (click)="limpiarFiltros()">
         Limpiar filtros
       </button>
@@ -24,9 +27,9 @@
       <table aria-label="Historial de ventas de la caja activa">
         <thead>
           <tr>
-            <th scope="col">Id</th>
+            <th scope="col" class="col-num">Id</th>
             <th scope="col">Fecha venta</th>
-            <th scope="col">Total venta</th>
+            <th scope="col" class="col-num">Total venta</th>
             <th scope="col" class="col-print"><span class="sr-only">Imprimir</span></th>
           </tr>
           <tr class="filter-row">
@@ -93,9 +96,9 @@
                 tabindex="0"
                 [attr.aria-label]="'Ver detalle de venta #' + item.id"
               >
-                <td>{{ item.id }}</td>
+                <td class="col-num">{{ item.id }}</td>
                 <td>{{ formatearFecha(item.fechaCreacion) }}</td>
-                <td>{{ item.total | number:'1.0-2' }}</td>
+                <td class="col-num">{{ item.total | number:'1.0-2' }}</td>
                 <td class="col-print">
                   <button
                     class="btn-print"

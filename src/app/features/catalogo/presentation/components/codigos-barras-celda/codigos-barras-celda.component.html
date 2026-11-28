@@ -1,0 +1,17 @@
+@if (codigos().length > 0) {
+  <span class="codigo-badge">{{ codigos()[0] }}</span>
+  @if (restantes() > 0) {
+    <span
+      class="codigo-extra"
+      [attr.title]="'Tiene ' + restantes() + (restantes() === 1 ? ' código más' : ' códigos más')"
+    >+{{ restantes() }}<span class="sr-only">{{ restantes() === 1 ? ' código más' : ' códigos más' }}</span></span>
+  }
+  <button
+    type="button"
+    class="btn-ver"
+    (click)="$event.stopPropagation(); ver.emit()"
+    [attr.aria-label]="'Ver e imprimir códigos de barras de ' + nombre()"
+  >Ver</button>
+} @else {
+  <span class="sin-codigo">—</span>
+}

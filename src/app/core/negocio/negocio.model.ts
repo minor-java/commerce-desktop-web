@@ -29,6 +29,18 @@ export interface ParametrosVenta {
   receptorObligatorio: boolean;
   pagoEfectivo: boolean;
   pagoTransferencia: boolean;
+  /** Días antes del vencimiento en que un lote se retira / devuelve al proveedor. */
+  diasRetiroVencimiento: number;
+  /** Semáforo amarillo: días antes de entrar en retiro. */
+  diasAvisoVencimiento: number;
+  /** No vender lotes en periodo de retiro (los vencidos nunca se venden). */
+  bloquearVentaRetiro: boolean;
+  /** Caja > Devolución por producto habilitada para el negocio. */
+  devolucionPorProducto: boolean;
+  /** Ventana de búsqueda de la devolución por producto: 1 a 4 días contados desde ahora. */
+  diasDevolucionProducto: number;
+  /** Caja > Cambio de producto habilitado para el negocio (apagado por defecto). */
+  cambioProducto: boolean;
   responsableIva: boolean;
   fechaActualizacion?: string | null;
   usuarioActualizacion?: string | null;
@@ -41,6 +53,12 @@ export const PARAMETROS_VENTA_POR_DEFECTO: ParametrosVenta = {
   receptorObligatorio: false,
   pagoEfectivo: true,
   pagoTransferencia: true,
+  diasRetiroVencimiento: 90,
+  diasAvisoVencimiento: 30,
+  bloquearVentaRetiro: true,
+  devolucionPorProducto: true,
+  diasDevolucionProducto: 1,
+  cambioProducto: false,
   responsableIva: false,
 };
 

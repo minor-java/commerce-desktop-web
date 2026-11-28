@@ -1,0 +1,63 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.dona {
+  position: relative;
+  width: 150px;
+  height: 150px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+}
+
+.dona-fondo {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 14;
+}
+
+.dona-segmento {
+  fill: none;
+  stroke-width: 14;
+  transition: stroke-dasharray 0.3s ease, stroke-dashoffset 0.3s ease;
+}
+
+.dona-centro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  strong {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  span {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.leyenda { width: 100%; }
+
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

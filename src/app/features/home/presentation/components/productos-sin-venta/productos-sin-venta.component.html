@@ -1,0 +1,37 @@
+<app-widget-marco
+  titulo="Productos sin movimiento"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.cantidad === 0"
+  [mensajeVacio]="'Todos los productos con stock se vendieron en los últimos ' + (datos()?.dias ?? 30) + ' días'"
+>
+  @if (datos(); as s) {
+    <dl class="stats">
+      <div>
+        <dt>Productos</dt>
+        <dd class="valor-grande">{{ s.cantidad | number:'1.0-0' }}</dd>
+      </div>
+      <div>
+        <dt>Capital quieto</dt>
+        <dd class="valor-grande">$&nbsp;{{ s.capitalQuieto | number:'1.0-0' }}</dd>
+      </div>
+    </dl>
+
+    <ul class="lista" [attr.aria-label]="'Productos sin ventas en ' + s.dias + ' días'">
+      @for (p of s.productos; track p.productoId) {
+        <li class="lista-item">
+          <div class="lista-info">
+            <span class="lista-nombre" [title]="p.nombre">{{ p.nombre }}</span>
+            <span class="lista-detalle">
+              {{ p.stock | number:'1.0-2' }} en stock ·
+              @if (p.ultimaVenta) { última venta {{ p.ultimaVenta | date:'dd/MM/yyyy' }} } @else { nunca vendido }
+            </span>
+          </div>
+          <span class="lista-valor">$&nbsp;{{ p.costo | number:'1.0-0' }}</span>
+        </li>
+      }
+    </ul>
+
+    <p class="nota">Valores a costo. Considere promociones o combos para moverlos.</p>
+  }
+</app-widget-marco>

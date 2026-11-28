@@ -42,10 +42,11 @@
             <thead>
               <tr>
                 <th scope="col">Nombre</th>
-                <th scope="col">Contenido</th>
+                <th scope="col" class="col-num">Contenido</th>
                 <th scope="col">Unidad</th>
                 <th scope="col">Estado</th>
                 <th scope="col" class="col-num">Stock</th>
+                <th scope="col" class="col-num">Precio venta</th>
               </tr>
               <tr class="filter-row">
                 <th scope="col">
@@ -84,6 +85,7 @@
                 </th>
                 <th scope="col"></th>
                 <th scope="col"></th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>
@@ -101,7 +103,7 @@
                   [attr.aria-disabled]="!item.activo || (item.stock ?? 0) <= 0"
                 >
                   <td class="col-name">{{ item.nombre }}</td>
-                  <td>{{ item.presentacionValor ?? '—' }}</td>
+                  <td class="col-num">{{ item.presentacionValor ?? '—' }}</td>
                   <td>{{ item.presentacionUnidad ?? '—' }}</td>
                   <td>
                     <span
@@ -111,6 +113,13 @@
                     >{{ item.activo ? 'Activo' : 'Inactivo' }}</span>
                   </td>
                   <td class="col-num">{{ (item.stock ?? 0) | number:'1.0-2' }}</td>
+                  <td class="col-num">
+                    @if (item.precioVenta != null) {
+                      $ {{ item.precioVenta | number:'1.0-2' }}
+                    } @else {
+                      —
+                    }
+                  </td>
                 </tr>
               }
             </tbody>

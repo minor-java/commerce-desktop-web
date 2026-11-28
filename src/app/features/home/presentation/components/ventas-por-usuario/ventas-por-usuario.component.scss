@@ -1,0 +1,12 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+:host:empty { display: none; }
+
+.lista-info { gap: 0.375rem; }
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}

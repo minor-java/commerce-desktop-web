@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { TemaService } from '../../../../../core/tema/tema.service';
 import { extraerMensajeError } from '../../../../../shared/utils/http-error.util';
+import { VERSION_APP } from '../../../../../core/version';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +18,7 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly tema = inject(TemaService);
+  protected readonly version = VERSION_APP;
 
   /** Nombre corto de una palabra: se reparte letra por letra a lo ancho del logo. */
   protected readonly letrasNombre = computed(() => {

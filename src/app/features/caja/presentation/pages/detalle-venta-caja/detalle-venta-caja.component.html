@@ -31,10 +31,10 @@
         <thead>
           <tr>
             <th scope="col">Producto</th>
-            <th scope="col">Cantidad</th>
-            <th scope="col">Precio unit.</th>
-            <th scope="col">Subtotal</th>
-            <th scope="col">Acciones</th>
+            <th scope="col" class="col-num">Cantidad</th>
+            <th scope="col" class="col-num">Precio unit.</th>
+            <th scope="col" class="col-num">Subtotal</th>
+            <th scope="col" class="col-acciones">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -46,10 +46,10 @@
                   <span class="badge-combo" aria-label="Producto de combo">COMBO</span>
                 }
               </td>
-              <td>{{ d.cantidad | number:'1.0-0' }}</td>
-              <td>{{ d.precioUnitario | number:'1.0-2' }}</td>
-              <td>{{ d.subtotal | number:'1.0-2' }}</td>
-              <td class="td-accion">
+              <td class="col-num">{{ d.cantidad | number:'1.0-0' }}</td>
+              <td class="col-num">{{ d.precioUnitario | number:'1.0-2' }}</td>
+              <td class="col-num">{{ d.subtotal | number:'1.0-2' }}</td>
+              <td class="td-accion col-acciones">
                 @if (reversandoDetalleId() === d.id) {
                   <div class="reverso-form">
                     <label [for]="'cant-' + d.id" class="reverso-label">

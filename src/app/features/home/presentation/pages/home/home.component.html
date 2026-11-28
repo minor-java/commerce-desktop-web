@@ -2,59 +2,146 @@
 
   <div class="dash-header">
     <div>
-      <h1 class="dash-title">Bienvenido, {{ auth.session()?.usuario }}</h1>
+      <h1 class="dash-title">Bienvenido, {{ auth.session()?.nombre || auth.session()?.usuario }}</h1>
       <p class="dash-fecha">{{ fechaHoy }}</p>
     </div>
   </div>
 
+  @let k = kpis();
   <section class="kpis-row" aria-label="Indicadores clave">
     <app-kpi-card
-      titulo="Total vendido (mes)"
-      [valor]="totalVendidoMes()"
+      titulo="Vendido hoy"
+      [valor]="k?.vendidoHoy ?? null"
+      [anterior]="k?.vendidoHoyAnterior ?? null"
+      [subtitulo]="k?.ventasHoyTexto ?? ''"
+      tipo="money"
+      color="indigo"
+      [cargando]="comparativo.cargando()"
+      [error]="comparativo.error()"
+    />
+    <app-kpi-card
+      titulo="Vendido en el mes"
+      [valor]="k?.vendidoMes ?? null"
+      [anterior]="k?.vendidoMesAnterior ?? null"
       tipo="money"
       color="blue"
-      [cargando]="totalVendidoMesCargando()"
+      [cargando]="comparativo.cargando()"
+      [error]="comparativo.error()"
     />
     <app-kpi-card
       titulo="Ventas del mes"
-      [valor]="cantidadVentasMes()"
+      [valor]="k?.ventasMes ?? null"
+      [anterior]="k?.ventasMesAnterior ?? null"
       tipo="count"
       color="green"
-      [cargando]="cantidadVentasMesCargando()"
+      [cargando]="comparativo.cargando()"
+      [error]="comparativo.error()"
     />
     <app-kpi-card
-      titulo="Total vendido (hoy)"
-      [valor]="totalVendidoHoy()"
+      titulo="Ticket promedio"
+      [valor]="k?.ticketMes ?? null"
+      [anterior]="k?.ticketMesAnterior ?? null"
+      [subtitulo]="k?.ticketHoyTexto ?? ''"
       tipo="money"
-      color="indigo"
-      [cargando]="totalVendidoHoyCargando()"
+      color="orange"
+      [cargando]="comparativo.cargando()"
+      [error]="comparativo.error()"
     />
     <app-kpi-card
       titulo="Reversos de hoy"
-      [valor]="totalReversosHoy()"
+      [valor]="reversosHoy.datos()"
       tipo="money"
       color="rose"
-      [cargando]="totalReversosHoyCargando()"
+      [cargando]="reversosHoy.cargando()"
+      [error]="reversosHoy.error()"
     />
   </section>
 
-  <app-ventas-por-area
-    [areas]="resumenAreas()"
-    [cargando]="resumenAreasCargando()"
-    [error]="resumenAreasError()"
+  <app-tendencia-ventas
+    [dias]="ventasPorDia.datos()"
+    [cargando]="ventasPorDia.cargando()"
+    [error]="ventasPorDia.error()"
   />
+
+  <div class="grid-3">
+    @if (puedeResumenStock) {
+      <app-ganancia-mes [datos]="ganancia.datos()" [cargando]="ganancia.cargando()" [error]="ganancia.error()" />
+    }
+    <app-metodos-pago [datos]="metodosPago.datos()" [cargando]="metodosPago.cargando()" [error]="metodosPago.error()" />
+    <app-horas-pico [horas]="ventasPorHora.datos()" [cargando]="ventasPorHora.cargando()" [error]="ventasPorHora.error()" />
+  </div>
 
   <div class="mid-row">
     <app-top-productos
-      [productos]="topProductos()"
-      [cargando]="topCargando()"
-      [error]="topError()"
+      [productos]="topProductos.datos() ?? []"
+      [cargando]="topProductos.cargando()"
+      [error]="topProductos.error()"
     />
     <app-ultimas-ventas
-      [ventas]="ultimasVentas()"
-      [cargando]="ventasCargando()"
-      [error]="ventasError()"
+      [ventas]="ultimasVentas.datos() ?? []"
+      [cargando]="ultimasVentas.cargando()"
+      [error]="ultimasVentas.error()"
     />
   </div>
+
+  <app-ventas-por-area
+    [areas]="resumenAreas.datos() ?? []"
+    [cargando]="resumenAreas.cargando()"
+    [error]="resumenAreas.error()"
+  />
+
+  @if (verInventario) {
+    <section class="seccion" aria-labelledby="sec-inventario">
+      <h2 id="sec-inventario" class="seccion-titulo">Inventario</h2>
+      <div class="grid-auto">
+        @if (puedeStock) {
+          <app-alertas-inventario [datos]="alertas.datos()" [cargando]="alertas.cargando()" [error]="alertas.error()" />
+        }
+        @if (puedeResumenStock) {
+          <app-valor-inventario
+            [datos]="valorInventario.datos()"
+            [cargando]="valorInventario.cargando()"
+            [error]="valorInventario.error()"
+          />
+          <app-productos-sin-venta [datos]="sinVenta.datos()" [cargando]="sinVenta.cargando()" [error]="sinVenta.error()" />
+          <app-perdidas-mes [datos]="perdidas.datos()" [cargando]="perdidas.cargando()" [error]="perdidas.error()" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (puedeCaja) {
+    <section class="seccion" aria-labelledby="sec-caja">
+      <h2 id="sec-caja" class="seccion-titulo">Control de caja y equipo</h2>
+      <div class="grid-auto">
+        <app-cajas-abiertas
+          [cajas]="cajasAbiertas.datos()"
+          [cargando]="cajasAbiertas.cargando()"
+          [error]="cajasAbiertas.error()"
+        />
+        <app-cuadre-caja [datos]="cuadre.datos()" [cargando]="cuadre.cargando()" [error]="cuadre.error()" />
+        <app-descuentos-caja [datos]="descuentos.datos()" [cargando]="descuentos.cargando()" [error]="descuentos.error()" />
+        <app-ventas-por-usuario
+          [usuarios]="ventasUsuario.datos()"
+          [cargando]="ventasUsuario.cargando()"
+          [error]="ventasUsuario.error()"
+        />
+      </div>
+    </section>
+  }
+
+  @if (puedeCompras || verImpuestos()) {
+    <section class="seccion" aria-labelledby="sec-compras">
+      <h2 id="sec-compras" class="seccion-titulo">{{ tituloCompras() }}</h2>
+      <div class="grid-auto">
+        @if (puedeCompras) {
+          <app-compras-mes [datos]="compras.datos()" [cargando]="compras.cargando()" [error]="compras.error()" />
+        }
+        @if (verImpuestos()) {
+          <app-impuestos-mes [datos]="impuestos.datos()" [cargando]="impuestos.cargando()" [error]="impuestos.error()" />
+        }
+      </div>
+    </section>
+  }
 
 </div>

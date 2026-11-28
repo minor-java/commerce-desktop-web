@@ -55,6 +55,22 @@ export const cajaRoutes: Routes = [
       ),
   },
   {
+    path: 'devolucion-producto',
+    canActivate: [permisoGuard(PERMISOS.VENTA_DEVOLUCION_PRODUCTO)],
+    loadComponent: () =>
+      import('./presentation/pages/devolucion-producto/devolucion-producto.component').then(
+        m => m.DevolucionProductoComponent
+      ),
+  },
+  {
+    path: 'cambio-producto',
+    canActivate: [permisoGuard(PERMISOS.VENTA_CAMBIO_PRODUCTO)],
+    loadComponent: () =>
+      import('./presentation/pages/cambio-producto/cambio-producto.component').then(
+        m => m.CambioProductoComponent
+      ),
+  },
+  {
     path: 'combos',
     canActivate: [permisoGuard(PERMISOS.COMBO_GESTIONAR)],
     loadComponent: () =>

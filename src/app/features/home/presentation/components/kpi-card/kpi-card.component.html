@@ -5,10 +5,13 @@
   [class.card--indigo]="color() === 'indigo'"
   [class.card--orange]="color() === 'orange'"
   [class.card--rose]="color() === 'rose'"
+  [attr.aria-busy]="cargando()"
 >
   <span class="card-label">{{ titulo() }}</span>
   @if (cargando()) {
     <span class="card-skeleton" aria-label="Cargando"></span>
+  } @else if (error()) {
+    <span class="card-error" role="alert">{{ error() }}</span>
   } @else {
     <strong class="card-value">
       @if (tipo() === 'money') {
@@ -17,8 +20,35 @@
         {{ (valor() ?? 0) | number:'1.0-0' }}
       }
     </strong>
-  }
-  @if (subtitulo()) {
-    <span class="card-sub">{{ subtitulo() }}</span>
+
+    @if (comparacion(); as c) {
+      @let ant = anterior()!;
+      <span
+        class="card-comp"
+        [class.card-comp--sube]="c.tendencia === 'sube'"
+        [class.card-comp--baja]="c.tendencia === 'baja'"
+        [title]="'Valor ' + ant.texto + ': ' + (tipo() === 'money' ? '$ ' : '') + (ant.valor | number:'1.0-0')"
+      >
+        @switch (c.tendencia) {
+          @case ('sin-base') {
+            Sin ventas {{ ant.texto }}
+          }
+          @case ('igual') {
+            <span aria-hidden="true">=</span>
+            <span class="sr-only">Igual que</span>
+            vs. {{ ant.texto }}
+          }
+          @default {
+            <span aria-hidden="true">{{ c.tendencia === 'sube' ? '▲' : '▼' }}</span>
+            <span class="sr-only">{{ c.tendencia === 'sube' ? 'Sube' : 'Baja' }}</span>
+            {{ (c.porcentaje! < 0 ? -c.porcentaje! : c.porcentaje!) | number:'1.0-0' }}&nbsp;% vs. {{ ant.texto }}
+          }
+        }
+      </span>
+    }
+
+    @if (subtitulo()) {
+      <span class="card-sub">{{ subtitulo() }}</span>
+    }
   }
 </article>

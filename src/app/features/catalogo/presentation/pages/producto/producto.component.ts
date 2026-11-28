@@ -5,12 +5,13 @@ import { ProductoPaginadoItem } from '../../../domain/producto-paginado.model';
 import { ListarProductosPaginadoUseCase } from '../../../application/use-cases/producto/listar-productos-paginado.use-case';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { CodigosBarrasProductoDialogComponent } from '../../components/codigos-barras-producto-dialog/codigos-barras-producto-dialog.component';
+import { CodigosBarrasCeldaComponent } from '../../components/codigos-barras-celda/codigos-barras-celda.component';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { PERMISOS } from '../../../../../core/auth/permisos';
 
 @Component({
   selector: 'app-producto',
-  imports: [DecimalPipe, PaginationComponent, CodigosBarrasProductoDialogComponent],
+  imports: [DecimalPipe, PaginationComponent, CodigosBarrasProductoDialogComponent, CodigosBarrasCeldaComponent],
   templateUrl: './producto.component.html',
   styleUrl: './producto.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,7 +165,10 @@ export class ProductoComponent implements OnInit {
     this.productoCodigosBarras.set(null);
   }
 
+  /** El principal primero: es el que se muestra en la tabla. */
   codigosBarrasDe(item: ProductoPaginadoItem): string[] {
-    return item.codigosBarras.map(cb => cb.codigo);
+    return [...(item.codigosBarras ?? [])]
+      .sort((a, b) => Number(!!b.principal) - Number(!!a.principal))
+      .map(cb => cb.codigo);
   }
 }

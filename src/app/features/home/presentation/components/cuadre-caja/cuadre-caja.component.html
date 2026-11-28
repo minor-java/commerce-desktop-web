@@ -1,0 +1,41 @@
+<app-widget-marco
+  titulo="Cuadre de caja del mes"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="sinCierres() || cuadrado()"
+  [mensajeVacio]="sinCierres() ? 'Aún no hay cajas cerradas este mes' : 'Ningún cierre con faltante ni sobrante'"
+>
+  @if (cuadrado()) {
+    <span widgetAccion class="chip chip--ok">Todo cuadrado</span>
+  }
+
+  @if (datos(); as d) {
+    <p class="widget-sub">{{ d.cierresConDiferencia }} de {{ d.cierres }} {{ d.cierres === 1 ? 'cierre' : 'cierres' }} con diferencia</p>
+
+    <dl class="totales">
+      <div>
+        <dt>Faltante</dt>
+        <dd class="valor-grande negativo">$&nbsp;{{ d.faltante | number:'1.0-0' }}</dd>
+      </div>
+      <div>
+        <dt>Sobrante</dt>
+        <dd class="valor-grande">$&nbsp;{{ d.sobrante | number:'1.0-0' }}</dd>
+      </div>
+    </dl>
+
+    <ul class="lista" aria-label="Diferencias por usuario">
+      @for (u of d.porUsuario; track u.usuario) {
+        <li class="lista-item">
+          <div class="lista-info">
+            <span class="lista-nombre">{{ u.usuario }}</span>
+            <span class="lista-detalle">{{ u.cierres }} {{ u.cierres === 1 ? 'cierre' : 'cierres' }}</span>
+          </div>
+          <span class="lista-valor">
+            <span class="negativo">−$&nbsp;{{ u.faltante | number:'1.0-0' }}</span>
+            · <span>+$&nbsp;{{ u.sobrante | number:'1.0-0' }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</app-widget-marco>

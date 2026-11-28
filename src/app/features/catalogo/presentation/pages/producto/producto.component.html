@@ -31,9 +31,9 @@
           <th scope="col" class="col-select" aria-label="Selección"></th>
           <th scope="col">Descripción</th>
           <th scope="col">Nombre</th>
-          <th scope="col">Contenido</th>
+          <th scope="col" class="col-num">Contenido</th>
           <th scope="col">Unidad</th>
-          <th scope="col">Precio venta</th>
+          <th scope="col" class="col-num">Precio venta</th>
           <th scope="col">Código de barras</th>
           <th scope="col">Estado</th>
         </tr>
@@ -129,24 +129,15 @@
               </td>
               <td>{{ descripcion(item) }}</td>
               <td>{{ item.nombre }}</td>
-              <td>{{ item.presentacionValor ?? '-' }}</td>
+              <td class="col-num">{{ item.presentacionValor ?? '-' }}</td>
               <td>{{ item.presentacionUnidad ?? '-' }}</td>
-              <td>{{ item.precioVenta | number:'1.0-2' }}</td>
-              <td class="col-codigo">
-                @if (item.codigosBarras && item.codigosBarras.length > 0) {
-                  <span class="codigo-badge">{{ item.codigosBarras[0].codigo }}</span>
-                  @if (item.codigosBarras.length > 1) {
-                    <span class="codigo-extra">+{{ item.codigosBarras.length - 1 }}</span>
-                  }
-                  <button
-                    type="button"
-                    class="btn-icon btn-icon--detail"
-                    (click)="$event.stopPropagation(); abrirCodigosBarras(item)"
-                    [attr.aria-label]="'Ver códigos de barras de ' + item.nombre"
-                  >Ver</button>
-                } @else {
-                  <span class="col-empty">—</span>
-                }
+              <td class="col-num">{{ item.precioVenta | number:'1.0-2' }}</td>
+              <td>
+                <app-codigos-barras-celda
+                  [codigos]="codigosBarrasDe(item)"
+                  [nombre]="descripcion(item)"
+                  (ver)="abrirCodigosBarras(item)"
+                />
               </td>
               <td>
                 <span class="badge" [class.badge--activo]="item.activo" [class.badge--inactivo]="!item.activo">

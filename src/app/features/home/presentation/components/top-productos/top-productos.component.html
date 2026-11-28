@@ -23,7 +23,7 @@
           <span class="top-pos" [attr.aria-label]="'Posición ' + (i + 1)">#{{ i + 1 }}</span>
           <div class="top-info">
             <span class="top-nombre">{{ p.nombre }}</span>
-            <span class="top-cantidad">{{ p.cantidadVendida | number:'1.0-0' }} unidades</span>
+            <span class="top-cantidad">{{ p.cantidadVendida | number:'1.0-2' }} {{ p.cantidadVendida === 1 ? 'unidad vendida' : 'unidades vendidas' }}</span>
           </div>
           <span class="top-total">$ {{ p.totalVendido | number:'1.0-0' }}</span>
         </li>

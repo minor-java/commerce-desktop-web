@@ -13,6 +13,7 @@ export function mapStockMovimiento(dto: StockMovimientoDto): StockMovimientoItem
     stockCombo: dto.stockCombo ?? 0,
     activo: dto.activo,
     codigoBarra: dto.codigoBarra ?? null,
+    codigosBarras: dto.codigosBarras ?? (dto.codigoBarra ? [dto.codigoBarra] : []),
   };
 }
 

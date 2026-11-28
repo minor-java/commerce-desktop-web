@@ -15,6 +15,8 @@ export interface CompraDetalleDto {
   cantidad: number;
   costoUnitario: number;
   subtotal: number;
+  fechaVencimiento: string | null;
+  codigoLote: string | null;
 }
 
 export interface CompraPaginadoResponseDto {

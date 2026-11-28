@@ -44,4 +44,10 @@ export const inventarioRoutes: Routes = [
     loadComponent: () =>
       import('./presentation/pages/perdidas/perdidas.component').then(m => m.PerdidasComponent),
   },
+  {
+    path: 'vencimientos',
+    canActivate: [permisoGuard(PERMISOS.VENCIMIENTO_VER)],
+    loadComponent: () =>
+      import('./presentation/pages/vencimientos/vencimientos.component').then(m => m.VencimientosComponent),
+  },
 ];

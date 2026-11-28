@@ -6,6 +6,8 @@ import { ObtenerResumenStockUseCase } from '../../../application/use-cases/obten
 import { ListarAreasNegocioUseCase } from '../../../../catalogo/application/use-cases/area-negocio/listar-areas-negocio.use-case';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { ResumenStockCardsComponent } from '../../components/resumen-stock-cards/resumen-stock-cards.component';
+import { CodigosBarrasCeldaComponent } from '../../../../catalogo/presentation/components/codigos-barras-celda/codigos-barras-celda.component';
+import { CodigosBarrasProductoDialogComponent } from '../../../../catalogo/presentation/components/codigos-barras-producto-dialog/codigos-barras-producto-dialog.component';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { PERMISOS } from '../../../../../core/auth/permisos';
 
@@ -14,7 +16,13 @@ const NOMBRE_AREA_CRISTALERIA = 'CRISTALERIA';
 
 @Component({
   selector: 'app-stock',
-  imports: [DecimalPipe, PaginationComponent, ResumenStockCardsComponent],
+  imports: [
+    DecimalPipe,
+    PaginationComponent,
+    ResumenStockCardsComponent,
+    CodigosBarrasCeldaComponent,
+    CodigosBarrasProductoDialogComponent,
+  ],
   templateUrl: './stock.component.html',
   styleUrl: './stock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +37,8 @@ export class StockComponent implements OnInit {
   readonly puedeVerResumen = computed(() => this.auth.permisos().has(PERMISOS.STOCK_VER_RESUMEN));
 
   readonly items = signal<StockMovimientoItem[]>([]);
+  /** Producto cuyos códigos de barras se están viendo (diálogo de ver/imprimir). */
+  readonly productoCodigosBarras = signal<StockMovimientoItem | null>(null);
   readonly totalRows = signal(0);
   readonly page = signal(0);
   readonly size = signal(10);

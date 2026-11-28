@@ -1,0 +1,36 @@
+<app-widget-marco
+  titulo="Alertas de inventario"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="vacio()"
+  mensajeVacio="Ningún producto activo está agotado"
+>
+  @if (vacio()) {
+    <span widgetAccion class="chip chip--ok">Todo en orden</span>
+  }
+
+  @if (datos(); as a) {
+    <div class="chips">
+      <span class="chip chip--alerta">{{ a.agotados }} {{ a.agotados === 1 ? 'agotado' : 'agotados' }}</span>
+      @if (a.negativos > 0) {
+        <span class="chip chip--alerta">{{ a.negativos }} en negativo</span>
+      }
+    </div>
+
+    <ul class="lista" aria-label="Productos con menos stock">
+      @for (p of a.productos; track p.productoId) {
+        <li class="lista-item">
+          <span class="lista-nombre" [title]="p.nombre">{{ p.nombre }}</span>
+          <span class="lista-valor" [class.negativo]="p.stock < 0">{{ p.stock | number:'1.0-2' }}</span>
+        </li>
+      }
+    </ul>
+
+    @if (a.negativos > 0) {
+      <p class="nota">En negativo = se vendió más de lo registrado. Revise compras o haga un ajuste.</p>
+    }
+    @if (restantes() > 0) {
+      <p class="nota">Y {{ restantes() }} más en <a class="enlace" routerLink="/inventario/stock">Inventario › Stock</a>.</p>
+    }
+  }
+</app-widget-marco>

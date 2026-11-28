@@ -65,6 +65,21 @@
   }
 }
 
+.dialog:focus {
+  outline: none;
+}
+
+.dialog-alerta {
+  border-top: 4px solid var(--color-error);
+}
+
+.mensaje {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
 .acciones {
   display: flex;
   justify-content: flex-end;

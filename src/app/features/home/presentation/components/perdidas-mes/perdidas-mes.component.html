@@ -1,0 +1,26 @@
+<app-widget-marco
+  titulo="Pérdidas del mes"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.total === 0 && datos()!.productos.length === 0"
+  mensajeVacio="Sin pérdidas registradas este mes"
+>
+  @if (datos(); as p) {
+    <div>
+      <strong class="valor-grande negativo">$&nbsp;{{ p.total | number:'1.0-0' }}</strong>
+      <p class="widget-sub">A costo · {{ p.registros }} {{ p.registros === 1 ? 'registro' : 'registros' }} de baja</p>
+    </div>
+
+    <ul class="lista" aria-label="Productos con más pérdida">
+      @for (prod of p.productos; track prod.productoId) {
+        <li class="lista-item">
+          <div class="lista-info">
+            <span class="lista-nombre" [title]="prod.nombre">{{ prod.nombre }}</span>
+            <span class="lista-detalle">{{ prod.unidades | number:'1.0-2' }} {{ prod.unidades === 1 ? 'unidad' : 'unidades' }}</span>
+          </div>
+          <span class="lista-valor">$&nbsp;{{ prod.costo | number:'1.0-0' }}</span>
+        </li>
+      }
+    </ul>
+  }
+</app-widget-marco>

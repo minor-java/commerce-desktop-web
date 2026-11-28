@@ -1,0 +1,51 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+.barras {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 150px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.pista {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.barra-hora {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--color-accent) 40%, #ffffff);
+
+  &--pico { background: var(--color-gold); }
+}
+.col:hover .barra-hora { background: var(--color-accent-hover); }
+
+.etiqueta {
+  height: 1rem;
+  font-size: 0.625rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+
+  &--pico {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}

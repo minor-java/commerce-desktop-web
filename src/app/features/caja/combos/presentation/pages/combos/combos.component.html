@@ -25,10 +25,10 @@
       <table aria-label="Listado de combos">
         <thead>
           <tr>
-            <th scope="col">ID</th>
+            <th scope="col" class="col-num">ID</th>
             <th scope="col">Nombre</th>
-            <th scope="col">Precio base</th>
-            <th scope="col">Disponible</th>
+            <th scope="col" class="col-num">Precio base</th>
+            <th scope="col" class="col-num">Disponible</th>
             <th scope="col">Estado</th>
             <th scope="col">Código de barras</th>
             <th scope="col">Fecha creación</th>
@@ -90,9 +90,9 @@
                 (click)="seleccionarCombo(combo)"
                 style="cursor:pointer"
               >
-                <td>{{ combo.id }}</td>
+                <td class="col-num">{{ combo.id }}</td>
                 <td class="col-name">{{ combo.nombre }}</td>
-                <td>{{ combo.precioBase | number:'1.0-2' }}</td>
+                <td class="col-num">{{ combo.precioBase | number:'1.0-2' }}</td>
                 <td class="col-num">{{ combo.cantidadDisponible }}</td>
                 <td>
                   <span class="badge" [class.badge--activo]="combo.activo" [class.badge--inactivo]="!combo.activo">

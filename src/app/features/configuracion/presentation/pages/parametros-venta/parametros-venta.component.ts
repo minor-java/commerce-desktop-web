@@ -6,6 +6,9 @@ import { extraerMensajeError } from '../../../../../shared/utils/http-error.util
 import { ParametrosVentaUseCase } from '../../../application/use-cases/parametros-venta.use-case';
 import { ParametrosVenta, redondearTotal } from '../../../../../core/negocio/negocio.model';
 
+/** Ventana de la devolución por producto: de 1 a 4 días (24 h cada uno). */
+const DIAS_DEVOLUCION = [1, 2, 3, 4].map(d => ({ valor: d, etiqueta: d === 1 ? '1 día (24 horas)' : `${d} días (${d * 24} horas)` }));
+
 const REDONDEOS: { valor: number; etiqueta: string }[] = [
   { valor: 0, etiqueta: 'Sin redondeo' },
   { valor: 1, etiqueta: 'Al peso (sin centavos)' },
@@ -28,6 +31,7 @@ export class ParametrosVentaComponent implements OnInit {
   private readonly useCase = inject(ParametrosVentaUseCase);
 
   readonly redondeos = REDONDEOS;
+  readonly diasDevolucion = DIAS_DEVOLUCION;
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
@@ -42,9 +46,18 @@ export class ParametrosVentaComponent implements OnInit {
     receptorObligatorio: [false],
     pagoEfectivo: [true],
     pagoTransferencia: [true],
+    diasRetiroVencimiento: [90, [Validators.required, Validators.min(0), Validators.max(730)]],
+    diasAvisoVencimiento: [30, [Validators.required, Validators.min(0), Validators.max(730)]],
+    bloquearVentaRetiro: [true],
+    devolucionPorProducto: [true],
+    diasDevolucionProducto: [1],
+    cambioProducto: [false],
   });
   private readonly valores = signal(this.form.getRawValue());
 
+  readonly devolucionPorProducto = computed(() => this.valores().devolucionPorProducto);
+  /** La ventana de días la usan la devolución por producto y la búsqueda por producto del cambio. */
+  readonly usaDiasPorProducto = computed(() => this.valores().devolucionPorProducto || this.valores().cambioProducto);
   readonly limitaDescuento = computed(() => this.valores().limitarDescuento);
   readonly sinMetodos = computed(() => !this.valores().pagoEfectivo && !this.valores().pagoTransferencia);
   /** Ejemplo del redondeo elegido con un total típico. */
@@ -90,6 +103,12 @@ export class ParametrosVentaComponent implements OnInit {
       receptorObligatorio: p.receptorObligatorio,
       pagoEfectivo: p.pagoEfectivo,
       pagoTransferencia: p.pagoTransferencia,
+      diasRetiroVencimiento: p.diasRetiroVencimiento,
+      diasAvisoVencimiento: p.diasAvisoVencimiento,
+      bloquearVentaRetiro: p.bloquearVentaRetiro,
+      devolucionPorProducto: p.devolucionPorProducto,
+      diasDevolucionProducto: p.diasDevolucionProducto,
+      cambioProducto: p.cambioProducto,
     });
     this.valores.set(this.form.getRawValue());
   }
@@ -107,6 +126,12 @@ export class ParametrosVentaComponent implements OnInit {
       receptorObligatorio: p.receptorObligatorio,
       pagoEfectivo: p.pagoEfectivo,
       pagoTransferencia: p.pagoTransferencia,
+      diasRetiroVencimiento: Number(p.diasRetiroVencimiento),
+      diasAvisoVencimiento: Number(p.diasAvisoVencimiento),
+      bloquearVentaRetiro: p.bloquearVentaRetiro,
+      devolucionPorProducto: p.devolucionPorProducto,
+      diasDevolucionProducto: Number(p.diasDevolucionProducto),
+      cambioProducto: p.cambioProducto,
       responsableIva: p.responsableIva,
     };
   }
@@ -120,6 +145,12 @@ export class ParametrosVentaComponent implements OnInit {
       receptorObligatorio: v.receptorObligatorio,
       pagoEfectivo: v.pagoEfectivo,
       pagoTransferencia: v.pagoTransferencia,
+      diasRetiroVencimiento: Number(v.diasRetiroVencimiento),
+      diasAvisoVencimiento: Number(v.diasAvisoVencimiento),
+      bloquearVentaRetiro: v.bloquearVentaRetiro,
+      devolucionPorProducto: v.devolucionPorProducto,
+      diasDevolucionProducto: Number(v.diasDevolucionProducto),
+      cambioProducto: v.cambioProducto,
       responsableIva: this.guardado()?.responsableIva ?? false,
     };
   }

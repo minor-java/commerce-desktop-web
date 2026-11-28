@@ -25,11 +25,15 @@ export class InfoModalComponent implements OnDestroy {
   readonly closed = output<void>();
 
   private readonly btnAceptar = viewChild.required<ElementRef<HTMLButtonElement>>('btnAceptar');
+  private readonly dialogo = viewChild.required<ElementRef<HTMLElement>>('dialogo');
 
   constructor() {
     this.document.body.style.overflow = 'hidden';
     afterNextRender(() => {
-      this.btnAceptar().nativeElement.focus();
+      // En una alerta el foco va al diálogo (no al botón) para que solo se cierre con un clic
+      // o llegando a "Aceptar" con Tab a propósito.
+      const destino = this.config().alerta ? this.dialogo() : this.btnAceptar();
+      destino.nativeElement.focus();
     });
   }
 

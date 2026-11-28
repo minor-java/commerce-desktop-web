@@ -1,0 +1,316 @@
+<div class="page">
+
+  @if (verificando()) {
+    <div class="estado-caja" aria-live="polite">Verificando caja activa...</div>
+  } @else if (!caja()) {
+    <div class="sin-caja" role="alert">
+      <p class="sin-caja__titulo">No hay una caja activa</p>
+      <p class="sin-caja__desc">Para hacer cambios de producto, debes abrir una caja primero.</p>
+      <a routerLink="/caja/caja" class="btn-ir-caja">Ir a Caja</a>
+    </div>
+  } @else if (habilitado() === false) {
+    <div class="sin-caja" role="alert">
+      <p class="sin-caja__titulo">Cambio de producto desactivado</p>
+      <p class="sin-caja__desc">Un administrador lo activa en Configuración &gt; Parámetros de venta.</p>
+    </div>
+  } @else {
+    <div class="toolbar">
+      <div class="toolbar__titulos">
+        <h2>Cambio de producto</h2>
+        <p class="toolbar__desc">
+          El cliente devuelve productos de una venta y se lleva otros. Si lo nuevo vale menos, la diferencia se le entrega en efectivo; si vale más, la paga.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── 1. Venta original ── -->
+    <section class="paso" aria-labelledby="paso-1">
+      <h3 id="paso-1" class="paso__titulo"><span class="paso__num" aria-hidden="true">1</span> Lo que devuelve</h3>
+
+      @if (!venta()) {
+        <div class="modos" role="radiogroup" aria-label="Cómo buscar la venta">
+          <label class="modo" [class.modo--activo]="modo() === 'CODIGO'">
+            <input type="radio" name="modo" [checked]="modo() === 'CODIGO'" (change)="cambiarModo('CODIGO')" />
+            Por código del ticket
+          </label>
+          <label class="modo" [class.modo--activo]="modo() === 'PRODUCTO'">
+            <input type="radio" name="modo" [checked]="modo() === 'PRODUCTO'" (change)="cambiarModo('PRODUCTO')" />
+            Por producto
+          </label>
+        </div>
+
+        <div class="busqueda">
+          @if (modo() === 'CODIGO') {
+            <label for="codigo-venta" class="busqueda__label">Código de venta</label>
+            <div class="busqueda__row">
+              <input
+                #codigoInput
+                id="codigo-venta"
+                type="text"
+                inputmode="numeric"
+                class="busqueda__input"
+                placeholder="Escanea o ingresa el número de venta..."
+                [value]="codigo()"
+                (input)="actualizarCodigo($event)"
+                (keydown.enter)="buscarPorCodigo()"
+                [disabled]="buscandoVenta()"
+                autocomplete="off"
+              />
+              <button type="button" class="btn-buscar" (click)="buscarPorCodigo()" [disabled]="buscandoVenta() || !codigo()">
+                @if (buscandoVenta()) { Buscando... } @else { Buscar }
+              </button>
+            </div>
+          } @else {
+            <label for="texto-producto" class="busqueda__label">Producto devuelto</label>
+            <div class="busqueda__row">
+              <input
+                #textoInput
+                id="texto-producto"
+                type="text"
+                class="busqueda__input"
+                placeholder="Escribe el nombre o escanea el código de barras..."
+                [value]="texto()"
+                (input)="actualizarTexto($event)"
+                (keydown.enter)="buscarPorProducto()"
+                [disabled]="buscandoVenta()"
+                aria-describedby="texto-producto-ayuda"
+                autocomplete="off"
+              />
+              <button type="button" class="btn-buscar" (click)="buscarPorProducto()" [disabled]="buscandoVenta() || texto().trim().length < 2">
+                @if (buscandoVenta()) { Buscando... } @else { Buscar }
+              </button>
+            </div>
+            <p id="texto-producto-ayuda" class="ayuda">Busca en las ventas de {{ ventanaTexto() }}, en cualquier caja. Para ventas más antiguas usa el código del ticket.</p>
+          }
+
+          @if (errorVenta()) {
+            <div class="error" role="alert">{{ errorVenta() }}</div>
+          }
+        </div>
+
+        @if (modo() === 'PRODUCTO' && busqueda(); as b) {
+          @if (b.resultados.length === 0) {
+            <div class="aviso" role="status">No se vendió ese producto en {{ ventanaTexto() }}.</div>
+          } @else {
+            <div class="table-wrapper">
+              <table aria-label="Ventas que contienen el producto buscado">
+                <thead>
+                  <tr>
+                    <th scope="col">Venta</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="num">Disponible</th>
+                    <th scope="col" class="num">Precio unit.</th>
+                    <th scope="col" class="col-acciones">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of b.resultados; track r.ventaDetalleId) {
+                    <tr>
+                      <td class="venta-id">#{{ r.ventaId }}</td>
+                      <td class="nowrap">{{ r.fechaVenta | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>
+                        {{ r.nombre }}
+                        @if (r.comboId) { <span class="badge-combo">COMBO</span> }
+                      </td>
+                      <td class="num">{{ r.disponible | number: '1.0-2' }}</td>
+                      <td class="num">{{ r.precioUnitario | number: '1.0-2' }}</td>
+                      <td class="col-acciones">
+                        @if (r.disponible <= 0) {
+                          <span class="muted">Ya devuelto</span>
+                        } @else {
+                          <button type="button" class="btn-reversar" (click)="elegirLinea(r)" [disabled]="buscandoVenta()"
+                                  [attr.aria-label]="'Elegir ' + r.nombre + ' de la venta ' + r.ventaId">
+                            Elegir
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      } @else {
+        @let v = venta()!;
+        <div class="venta-cab">
+          <span><strong>Venta #{{ v.ventaId }}</strong> · {{ v.fechaVenta | date: 'dd/MM/yyyy HH:mm' }} · Total $ {{ v.total | number: '1.0-2' }}</span>
+          @if (v.receptorNombre) { <span class="muted">Para: {{ v.receptorNombre }}</span> }
+          <button type="button" class="btn-limpiar" (click)="cambiarVenta()" [disabled]="registrando()">Cambiar de venta</button>
+        </div>
+        @if (errorVenta()) {
+          <div class="error" role="alert">{{ errorVenta() }}</div>
+        }
+        <div class="table-wrapper">
+          <table aria-label="Productos de la venta: indique cuántos devuelve">
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="num">Vendidas</th>
+                <th scope="col" class="num">Disponible</th>
+                <th scope="col" class="num">Precio unit.</th>
+                <th scope="col" class="num">Devuelve</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of v.lineas; track l.ventaDetalleId) {
+                <tr [class.fila-activa]="idsDevueltos().has(l.ventaDetalleId)">
+                  <td>
+                    {{ l.nombre }}
+                    @if (l.comboId) { <span class="badge-combo">COMBO</span> }
+                  </td>
+                  <td class="num">{{ l.cantidadVendida | number: '1.0-2' }}</td>
+                  <td class="num">{{ l.disponible | number: '1.0-2' }}</td>
+                  <td class="num">{{ l.precioUnitario | number: '1.0-2' }}</td>
+                  <td class="num">
+                    @if (l.disponible <= 0) {
+                      <span class="muted">Ya devuelto</span>
+                    } @else {
+                      <label class="sr-only" [for]="'dev-' + l.ventaDetalleId">Cantidad de {{ l.nombre }} que devuelve</label>
+                      <input
+                        [id]="'dev-' + l.ventaDetalleId"
+                        type="number"
+                        class="cantidad-input"
+                        min="0"
+                        [max]="l.disponible"
+                        step="1"
+                        placeholder="0"
+                        [value]="devolver()[l.ventaDetalleId] ?? ''"
+                        (input)="actualizarDevolver(l, $event)"
+                        [disabled]="registrando()"
+                        [attr.aria-invalid]="erroresDevolucion()[l.ventaDetalleId] ? true : null"
+                        [attr.aria-describedby]="'dev-err-' + l.ventaDetalleId"
+                      />
+                      <span [id]="'dev-err-' + l.ventaDetalleId" class="campo-error" aria-live="polite">{{ erroresDevolucion()[l.ventaDetalleId] }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- ── 2. Lo que se lleva ── -->
+    <section class="paso" aria-labelledby="paso-2" [class.paso--inactivo]="!venta()">
+      <h3 id="paso-2" class="paso__titulo"><span class="paso__num" aria-hidden="true">2</span> Lo que se lleva</h3>
+      @if (!venta()) {
+        <p class="muted">Primero elige la venta y los productos que devuelve.</p>
+      } @else {
+        <div class="busqueda">
+          <label for="producto-nuevo" class="busqueda__label">Producto nuevo</label>
+          <div class="busqueda__row">
+            <input
+              #productoInput
+              id="producto-nuevo"
+              type="text"
+              class="busqueda__input"
+              placeholder="Escanea el código de barras..."
+              (keydown.enter)="escanear()"
+              [disabled]="buscandoProducto() || registrando()"
+              autocomplete="off"
+            />
+            <button type="button" class="btn-buscar" (click)="abrirDialog()" [disabled]="registrando()">Buscar por nombre</button>
+          </div>
+        </div>
+
+        @if (items().length > 0) {
+          <div class="table-wrapper">
+            <table aria-label="Productos que se lleva el cliente">
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col" class="num">Cantidad</th>
+                  <th scope="col" class="num">Precio unit.</th>
+                  <th scope="col" class="num">Subtotal</th>
+                  <th scope="col" class="col-acciones">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items(); track $index; let i = $index) {
+                  <tr>
+                    <td>
+                      {{ item.nombreCompleto }}
+                      @if (item.comboId) { <span class="badge-combo">COMBO</span> }
+                    </td>
+                    <td class="num">
+                      <div class="stepper">
+                        <button type="button" class="stepper__btn" (click)="cambiarCantidad(i, -1)"
+                                [disabled]="item.cantidad <= 1 || registrando()"
+                                [attr.aria-label]="'Quitar una unidad de ' + item.nombreCompleto">−</button>
+                        <span class="stepper__valor" aria-live="polite">{{ item.cantidad }}</span>
+                        <button type="button" class="stepper__btn" (click)="cambiarCantidad(i, 1)"
+                                [disabled]="registrando()"
+                                [attr.aria-label]="'Agregar una unidad de ' + item.nombreCompleto">+</button>
+                      </div>
+                    </td>
+                    <td class="num">{{ item.precioVenta | number: '1.0-2' }}</td>
+                    <td class="num">{{ item.precioVenta * item.cantidad | number: '1.0-2' }}</td>
+                    <td class="col-acciones">
+                      <button type="button" class="btn-cancelar" (click)="quitar(i)" [disabled]="registrando()"
+                              [attr.aria-label]="'Quitar ' + item.nombreCompleto">Quitar</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- ── 3. Diferencia ── -->
+    @if (venta()) {
+      <section class="paso resumen" aria-labelledby="paso-3">
+        <h3 id="paso-3" class="paso__titulo"><span class="paso__num" aria-hidden="true">3</span> Diferencia</h3>
+        <dl class="cuentas">
+          <div><dt>Devuelve</dt><dd>$ {{ valorDevuelto() | number: '1.0-2' }}</dd></div>
+          <div><dt>Se lleva</dt><dd>$ {{ valorNuevo() | number: '1.0-2' }}</dd></div>
+        </dl>
+
+        <div class="diferencia" role="status" aria-live="polite"
+             [class.diferencia--entregar]="diferencia() < 0" [class.diferencia--cobrar]="diferencia() > 0">
+          @if (devueltas().length === 0 || items().length === 0) {
+            Indica lo que devuelve y lo que se lleva.
+          } @else if (diferencia() < 0) {
+            Entregar al cliente <strong>$ {{ -diferencia() | number: '1.0-2' }}</strong> en efectivo desde la caja.
+          } @else if (diferencia() > 0) {
+            El cliente paga <strong>$ {{ diferencia() | number: '1.0-2' }}</strong>.
+          } @else {
+            Sin diferencia: no hay dinero que entregar ni cobrar.
+          }
+        </div>
+
+        @if (diferencia() > 0 && items().length > 0) {
+          @if (metodosHabilitados().length > 0) {
+            <div class="modos" role="radiogroup" aria-label="Cómo paga el cliente la diferencia">
+              @for (m of metodosHabilitados(); track m.metodo) {
+                <label class="modo" [class.modo--activo]="metodoPago() === m.metodo">
+                  <input type="radio" name="metodoDiferencia" [checked]="metodoPago() === m.metodo"
+                         (change)="elegirMetodo(m.metodo)" [disabled]="registrando()" />
+                  {{ m.etiqueta }}
+                </label>
+              }
+            </div>
+          } @else {
+            <p class="error" role="alert">Su usuario no tiene métodos de pago habilitados para cobrar la diferencia.</p>
+          }
+        }
+
+        <button type="button" class="btn-registrar" (click)="registrar()" [disabled]="!puedeRegistrar()">
+          {{ registrando() ? 'Registrando...' : 'Registrar cambio' }}
+        </button>
+      </section>
+    }
+  }
+
+  @if (dialogAbierto()) {
+    <app-buscar-producto-dialog
+      [incluirCombos]="true"
+      (productoSeleccionado)="onProductoDialog($event)"
+      (cerrado)="cerrarDialog()"
+    />
+  }
+</div>

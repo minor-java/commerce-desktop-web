@@ -1,0 +1,20 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+.caja { align-items: flex-start; }
+
+.lista-detalle { white-space: normal; }
+
+.alerta {
+  width: fit-content;
+  margin-top: 0.25rem;
+}
+
+.efectivo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  flex-shrink: 0;
+}

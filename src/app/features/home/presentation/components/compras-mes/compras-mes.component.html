@@ -1,0 +1,49 @@
+<app-widget-marco
+  titulo="Compras del mes"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="vacio()"
+  mensajeVacio="Sin compras registradas este mes"
+>
+  @if (datos(); as c) {
+    <div>
+      <strong class="valor-grande">$&nbsp;{{ c.netoMes | number:'1.0-0' }}</strong>
+      <p class="widget-sub">
+        {{ c.cantidad }} {{ c.cantidad === 1 ? 'compra' : 'compras' }}
+        @if (comparacion(); as cmp) {
+          ·
+          <span
+            [class.positivo]="cmp.tendencia === 'sube'"
+            [class.negativo]="cmp.tendencia === 'baja'"
+            [title]="'Mes pasado a la misma fecha: $ ' + (c.netoMesAnterior | number:'1.0-0')"
+          >
+            @switch (cmp.tendencia) {
+              @case ('sin-base') { sin compras el mes pasado a la misma fecha }
+              @case ('igual') { = vs. el mes pasado a la misma fecha }
+              @default {
+                {{ cmp.tendencia === 'sube' ? '▲' : '▼' }}
+                {{ (cmp.porcentaje! < 0 ? -cmp.porcentaje! : cmp.porcentaje!) | number:'1.0-0' }}&nbsp;% vs. el mes pasado a la misma fecha
+              }
+            }
+          </span>
+        }
+      </p>
+    </div>
+
+    <dl class="filas">
+      <div class="fila"><dt>Vendido en el mes</dt><dd>$&nbsp;{{ c.vendidoMes | number:'1.0-0' }}</dd></div>
+      @if (c.reversadasMes > 0) {
+        <div class="fila"><dt>Compras reversadas</dt><dd>$&nbsp;{{ c.reversadasMes | number:'1.0-0' }}</dd></div>
+      }
+    </dl>
+
+    @if (porCien() !== null) {
+      <div class="proporcion">
+        <p class="nota">Por cada $&nbsp;100 vendidos se compraron $&nbsp;{{ porCien() | number:'1.0-0' }} en mercancía.</p>
+        <span class="barra" aria-hidden="true">
+          <span class="barra-relleno" [style.width.%]="porCien()! > 100 ? 100 : porCien()! < 0 ? 0 : porCien()"></span>
+        </span>
+      </div>
+    }
+  }
+</app-widget-marco>

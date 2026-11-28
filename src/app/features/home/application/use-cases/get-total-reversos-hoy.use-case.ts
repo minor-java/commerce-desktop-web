@@ -5,7 +5,7 @@ import { DASHBOARD_REPOSITORY } from '../ports/dashboard.repository.token';
 export class GetTotalReversosHoyUseCase {
   private readonly repo = inject(DASHBOARD_REPOSITORY);
 
-  execute(areaNegocioId?: number): Promise<number> {
-    return this.repo.getTotalReversosHoy(areaNegocioId);
+  execute(): Promise<number> {
+    return this.repo.getTotalReversosHoy();
   }
 }

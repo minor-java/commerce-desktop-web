@@ -7,6 +7,8 @@ import { LineaTicket, ProductoStock, RegistrarVentaRequest, VentaResponse } from
 import { HistorialVentasRequest, HistorialVentasResponse, VentaDevolucion, VentaEnriquecida } from '../../domain/historial-ventas-caja.model';
 import { HistorialVentasResponseDto, LineaTicketDto, ProductoStockDto, VentaDevolucionDto, VentaEnriquecidaDto, VentaResponseDto } from '../dto/venta.dto';
 import { mapVentaResponse } from '../mappers/venta.mapper';
+import { BusquedaDevolucionProducto } from '../../domain/devolucion-producto.model';
+import { extraerMensajeError } from '../../../../shared/utils/http-error.util';
 import { ProductoPaginadoRequest, ProductoPaginadoResponse } from '../../../catalogo/domain/producto-paginado.model';
 
 @Injectable()
@@ -53,10 +55,20 @@ export class VentaApi implements VentaRepository {
   }
 
   async registrarVenta(request: RegistrarVentaRequest): Promise<VentaResponse> {
-    const dto = await firstValueFrom(
-      this.http.post<VentaResponseDto>(this.ventaBaseUrl, request)
-    );
-    return mapVentaResponse(dto);
+    try {
+      const dto = await firstValueFrom(
+        this.http.post<VentaResponseDto>(this.ventaBaseUrl, request)
+      );
+      return mapVentaResponse(dto);
+    } catch (err: unknown) {
+      // El backend explica el motivo (stock insuficiente, lote en retiro o vencido, caja cerrada...).
+      if (err instanceof HttpErrorResponse) {
+        const mensaje = (err.error as Record<string, unknown>)?.['mensaje'];
+        if (typeof mensaje === 'string') throw new Error(mensaje);
+        if (err.status === 0) throw new Error('No hay conexión con el servidor. La venta no se registró.');
+      }
+      throw new Error('Error al registrar la venta. Intente nuevamente.');
+    }
   }
 
   async obtenerDetalleVenta(id: number): Promise<VentaEnriquecida> {
@@ -162,6 +174,28 @@ export class VentaApi implements VentaRepository {
         if (typeof mensaje === 'string') throw new Error(mensaje);
       }
       throw new Error('Error al obtener el ticket de la venta');
+    }
+  }
+
+  async buscarDevolucionPorProducto(texto: string): Promise<BusquedaDevolucionProducto> {
+    try {
+      return await firstValueFrom(
+        this.http.get<BusquedaDevolucionProducto>(`${environment.apiUrl}/reversos/venta/por-producto`, {
+          params: { texto },
+        })
+      );
+    } catch (err: unknown) {
+      throw new Error(extraerMensajeError(err, 'No se pudo buscar el producto'));
+    }
+  }
+
+  async devolverPorProducto(ventaDetalleId: number, cantidadReversada: number): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.post(`${environment.apiUrl}/reversos/venta/por-producto`, { ventaDetalleId, cantidadReversada })
+      );
+    } catch (err: unknown) {
+      throw new Error(extraerMensajeError(err, 'No se pudo procesar la devolución'));
     }
   }
 }

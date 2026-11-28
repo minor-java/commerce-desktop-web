@@ -20,5 +20,7 @@ export function mapCompraDetalle(dto: CompraDetalleDto): CompraDetalle {
     cantidad: dto.cantidad,
     costoUnitario: dto.costoUnitario,
     subtotal: dto.subtotal,
+    fechaVencimiento: dto.fechaVencimiento ?? null,
+    codigoLote: dto.codigoLote ?? null,
   };
 }

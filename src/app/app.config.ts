@@ -17,6 +17,8 @@ import { COMPRA_REPOSITORY } from './features/inventario/application/ports/compr
 import { CompraApi } from './features/inventario/infrastructure/api/compra.api';
 import { VENTA_REPOSITORY } from './features/caja/application/ports/venta.repository.token';
 import { VentaApi } from './features/caja/infrastructure/api/venta.api';
+import { CAMBIO_REPOSITORY } from './features/caja/application/ports/cambio.repository.token';
+import { CambioApi } from './features/caja/infrastructure/api/cambio.api';
 import { MOVIMIENTO_REPOSITORY } from './features/movimientos/application/ports/movimiento.repository.token';
 import { MovimientoApi } from './features/movimientos/infrastructure/api/movimiento.api';
 import { DASHBOARD_REPOSITORY } from './features/home/application/ports/dashboard.repository.token';
@@ -33,6 +35,8 @@ import { COMBO_REPOSITORY } from './features/caja/combos/application/ports/combo
 import { ComboApi } from './features/caja/combos/infrastructure/api/combo.api';
 import { PERDIDA_REPOSITORY } from './features/inventario/application/ports/perdida.repository.token';
 import { PerdidaApi } from './features/inventario/infrastructure/api/perdida.api';
+import { VENCIMIENTO_REPOSITORY } from './features/inventario/application/ports/vencimiento.repository.token';
+import { VencimientoApi } from './features/inventario/infrastructure/api/vencimiento.api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -47,6 +51,7 @@ export const appConfig: ApplicationConfig = {
     { provide: STOCK_MOVIMIENTO_REPOSITORY, useClass: StockMovimientoApi }, // TODO: mover a inventario.routes cuando el use-case deje de ser providedIn root
     { provide: COMPRA_REPOSITORY, useClass: CompraApi },      // TODO: mover a inventario.routes cuando el use-case deje de ser providedIn root
     { provide: VENTA_REPOSITORY, useClass: VentaApi },        // TODO: mover a caja.routes cuando el use-case deje de ser providedIn root
+    { provide: CAMBIO_REPOSITORY, useClass: CambioApi },
     { provide: MOVIMIENTO_REPOSITORY, useClass: MovimientoApi }, // TODO: mover a movimientos.routes cuando el use-case deje de ser providedIn root
     { provide: DASHBOARD_REPOSITORY, useClass: DashboardApi },
     { provide: HISTORIAL_CAJA_REPOSITORY, useClass: HistorialCajaApi }, // TODO: mover a inventario.routes cuando el use-case deje de ser providedIn root
@@ -55,5 +60,6 @@ export const appConfig: ApplicationConfig = {
     { provide: REVERSO_DETALLE_CAJA_REPOSITORY, useClass: ReversoDetalleCajaApi },
     { provide: COMBO_REPOSITORY, useClass: ComboApi },          // TODO: mover a caja.routes cuando el use-case deje de ser providedIn root
     { provide: PERDIDA_REPOSITORY, useClass: PerdidaApi },      // TODO: mover a inventario.routes cuando el use-case deje de ser providedIn root
+    { provide: VENCIMIENTO_REPOSITORY, useClass: VencimientoApi }, // TODO: mover a inventario.routes cuando el use-case deje de ser providedIn root
   ],
 };

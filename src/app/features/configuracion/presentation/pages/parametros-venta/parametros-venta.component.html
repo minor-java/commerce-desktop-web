@@ -83,6 +83,60 @@
       </fieldset>
 
       <fieldset class="tarjeta">
+        <legend class="tarjeta-titulo">Vencimientos</legend>
+        <div class="field campo-corto">
+          <label for="dias-retiro">Retirar lotes (días antes del vencimiento)</label>
+          <input id="dias-retiro" type="number" formControlName="diasRetiroVencimiento" min="0" max="730" step="1"
+                 aria-describedby="vencimiento-ayuda" />
+        </div>
+        <div class="field campo-corto">
+          <label for="dias-aviso">Avisar (días antes de entrar a retiro)</label>
+          <input id="dias-aviso" type="number" formControlName="diasAvisoVencimiento" min="0" max="730" step="1" />
+        </div>
+        <label class="check">
+          <input type="checkbox" formControlName="bloquearVentaRetiro" />
+          No vender lotes que ya están en periodo de retiro
+        </label>
+        <p id="vencimiento-ayuda" class="hint-msg">
+          Aplica a los productos que controlan fecha de vencimiento: se vende primero lo que vence antes.
+          Ej.: con 90 días, un lote que vence el 30 de junio se vende hasta el 31 de marzo y desde el 1 de abril queda para devolver.
+          Los lotes vencidos nunca se venden. Cada producto puede tener sus propios días en Inventario &gt; Vencimientos.
+        </p>
+      </fieldset>
+
+      <fieldset class="tarjeta">
+        <legend class="tarjeta-titulo">Devoluciones</legend>
+        <label class="check">
+          <input type="checkbox" formControlName="devolucionPorProducto" aria-describedby="devolucion-ayuda" />
+          Permitir devolver buscando por producto
+        </label>
+        <label class="check">
+          <input type="checkbox" formControlName="cambioProducto" aria-describedby="cambio-ayuda" />
+          Permitir cambio de producto
+        </label>
+        @if (usaDiasPorProducto()) {
+          <div class="field campo-corto">
+            <label for="dias-devolucion">Buscar ventas de los últimos</label>
+            <select id="dias-devolucion" formControlName="diasDevolucionProducto">
+              @for (d of diasDevolucion; track d.valor) {
+                <option [ngValue]="d.valor">{{ d.etiqueta }}</option>
+              }
+            </select>
+          </div>
+        }
+        <p id="devolucion-ayuda" class="hint-msg">
+          En Caja &gt; Devolución por producto el cajero busca el producto por nombre o código de barras entre las ventas
+          de todas las cajas, contando hacia atrás desde el momento de la búsqueda. Las ventas más antiguas se devuelven con
+          el código del ticket en Devoluciones por código. Cada rol además necesita el permiso "Devolver buscando por producto".
+        </p>
+        <p id="cambio-ayuda" class="hint-msg">
+          En Caja &gt; Cambio de producto el cliente devuelve productos de una venta y se lleva otros: si lo nuevo vale menos,
+          la diferencia se le entrega en efectivo desde la caja; si vale más, la paga. Viene desactivado. Cada rol además
+          necesita el permiso "Cambiar productos de una venta".
+        </p>
+      </fieldset>
+
+      <fieldset class="tarjeta">
         <legend class="tarjeta-titulo">Cobro</legend>
         <span class="field-label">Métodos de pago que acepta el negocio</span>
         <div class="checks">

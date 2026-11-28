@@ -14,7 +14,7 @@
     <table aria-label="Historial de registros de caja">
       <thead>
         <tr>
-          <th scope="col">Id Caja</th>
+          <th scope="col" class="col-number">Id Caja</th>
           <th scope="col" class="col-number">Monto Inicial</th>
           <th scope="col" class="col-number">Total Egresos</th>
           <th scope="col" class="col-number">Monto Cierre Real</th>
@@ -100,7 +100,7 @@
               (keydown.space)="$event.preventDefault(); abrirDetalle(item)"
               [attr.aria-label]="'Ver detalle de caja #' + item.id"
             >
-              <td>{{ item.id }}</td>
+              <td class="col-number">{{ item.id }}</td>
               <td class="col-number">{{ item.montoInicial | number:'1.0-2' }}</td>
               <td class="col-number">{{ item.totalEgresos | number:'1.0-2' }}</td>
               <td class="col-number">

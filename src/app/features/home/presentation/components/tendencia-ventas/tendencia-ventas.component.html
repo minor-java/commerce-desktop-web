@@ -1,0 +1,36 @@
+<app-widget-marco
+  [titulo]="'Ventas de los últimos ' + rango() + ' días'"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="sinVentas()"
+  [mensajeVacio]="'Sin ventas en los últimos ' + rango() + ' días'"
+  [filasEsqueleto]="4"
+>
+  <div widgetAccion class="segmentado" role="group" aria-label="Periodo">
+    <button type="button" [attr.aria-pressed]="rango() === 7" (click)="elegir(7)">7 días</button>
+    <button type="button" [attr.aria-pressed]="rango() === 30" (click)="elegir(30)">30 días</button>
+  </div>
+
+  @let r = resumen();
+  <p class="widget-sub">
+    <strong class="fuerte">$&nbsp;{{ r.total | number:'1.0-0' }}</strong> en {{ r.ventas | number:'1.0-0' }}
+    {{ r.ventas === 1 ? 'venta' : 'ventas' }} · promedio diario $&nbsp;{{ r.promedio | number:'1.0-0' }}
+    @if (r.mejorDia) {
+      · mejor día: {{ r.mejorDia }}
+    }
+  </p>
+
+  <div class="grafico" [class.grafico--30]="rango() === 30">
+    <ul class="barras" aria-label="Total vendido por día">
+      @for (b of barras(); track b.fecha) {
+        <li class="col" [title]="b.detalle">
+          <span class="sr-only">{{ b.detalle }}</span>
+          <span class="pista" aria-hidden="true">
+            <span class="barra-dia" [class.barra-dia--hoy]="b.hoy" [style.height.%]="b.alto"></span>
+          </span>
+          <span class="etiqueta" [class.etiqueta--hoy]="b.hoy" aria-hidden="true">{{ b.etiqueta }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</app-widget-marco>

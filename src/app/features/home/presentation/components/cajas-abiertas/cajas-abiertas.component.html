@@ -1,0 +1,34 @@
+<app-widget-marco
+  titulo="Cajas abiertas ahora"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="vacio()"
+  mensajeVacio="No hay cajas abiertas"
+>
+  @if (!vacio() && cajas()) {
+    <span widgetAccion class="chip">{{ cajas()!.length }} {{ cajas()!.length === 1 ? 'abierta' : 'abiertas' }}</span>
+  }
+
+  <ul class="lista" aria-label="Cajas abiertas">
+    @for (f of filas(); track f.caja.cajaId) {
+      <li class="lista-item caja">
+        <div class="lista-info">
+          <span class="lista-nombre">{{ f.caja.usuario }}</span>
+          <span class="lista-detalle">
+            Desde {{ f.desde }} · {{ f.duracion }} · {{ f.caja.ventas }} {{ f.caja.ventas === 1 ? 'venta' : 'ventas' }}
+            @if (f.caja.transferencias > 0) {
+              · transferencias $&nbsp;{{ f.caja.transferencias | number:'1.0-0' }}
+            }
+          </span>
+          @if (f.olvidada) {
+            <span class="chip chip--alerta alerta">Abierta hace más de 12 h</span>
+          }
+        </div>
+        <div class="efectivo">
+          <span class="lista-valor">$&nbsp;{{ f.caja.efectivoEsperado | number:'1.0-0' }}</span>
+          <span class="lista-detalle">efectivo esperado</span>
+        </div>
+      </li>
+    }
+  </ul>
+</app-widget-marco>

@@ -1,0 +1,168 @@
+<div class="page">
+
+  @if (verificando()) {
+    <div class="estado-caja" aria-live="polite">Verificando caja activa...</div>
+  } @else if (!caja()) {
+    <div class="sin-caja" role="alert">
+      <p class="sin-caja__titulo">No hay una caja activa</p>
+      <p class="sin-caja__desc">Para procesar devoluciones, debes abrir una caja primero.</p>
+      <a routerLink="/caja/caja" class="btn-ir-caja">Ir a Caja</a>
+    </div>
+  } @else if (habilitada() === false) {
+    <div class="sin-caja" role="alert">
+      <p class="sin-caja__titulo">Devolución por producto desactivada</p>
+      <p class="sin-caja__desc">Se activa en Configuración &gt; Parámetros de venta. Mientras tanto usa Devoluciones por código.</p>
+      <a routerLink="/caja/devoluciones" class="btn-ir-caja">Ir a Devoluciones por código</a>
+    </div>
+  } @else {
+    <div class="toolbar">
+      <div class="toolbar__titulos">
+        <h2>Devolución por producto</h2>
+        <p class="toolbar__desc">
+          Encuentra por nombre o código de barras un producto vendido en {{ ventanaTexto() }}, en cualquier caja, y devuelve sus unidades.
+        </p>
+      </div>
+    </div>
+
+    <div class="busqueda">
+      <label for="texto-producto" class="busqueda__label">Producto</label>
+      <div class="busqueda__row">
+        <input
+          #textoInput
+          id="texto-producto"
+          type="text"
+          class="busqueda__input"
+          placeholder="Escribe el nombre o escanea el código de barras..."
+          [value]="texto()"
+          (input)="actualizarTexto($event)"
+          (keydown.enter)="buscar()"
+          [disabled]="buscando()"
+          aria-describedby="texto-producto-ayuda"
+          autocomplete="off"
+        />
+        <button type="button" class="btn-buscar" (click)="buscar()" [disabled]="buscando() || texto().trim().length < 2">
+          @if (buscando()) { Buscando... } @else { Buscar }
+        </button>
+        @if (busqueda() || error()) {
+          <button type="button" class="btn-limpiar" (click)="limpiar()">Limpiar</button>
+        }
+      </div>
+      <p id="texto-producto-ayuda" class="busqueda__ayuda">
+        Mínimo 2 letras. Puedes escribir varias palabras, por ejemplo "leche 1000".
+      </p>
+
+      @if (error()) {
+        <div class="error" role="alert">{{ error() }}</div>
+      }
+    </div>
+
+    @if (busqueda(); as b) {
+      @if (b.resultados.length === 0) {
+        <div class="aviso" role="status">
+          No se vendió ese producto en {{ ventanaTexto() }} (desde el {{ b.desde | date: 'dd/MM/yyyy HH:mm' }}).
+          Si la venta es más antigua, devuélvela con el código del ticket en Devoluciones por código.
+        </div>
+      } @else {
+        <p class="resumen" role="status">
+          {{ b.resultados.length }} {{ b.resultados.length === 1 ? 'venta encontrada' : 'ventas encontradas' }}
+          desde el {{ b.desde | date: 'dd/MM/yyyy HH:mm' }}, de la más reciente a la más antigua.
+          @if (b.truncado) { Se muestran las primeras {{ b.resultados.length }}: escribe un nombre más completo para afinar. }
+        </p>
+
+        <div class="table-wrapper">
+          <table aria-label="Ventas que contienen el producto buscado">
+            <thead>
+              <tr>
+                <th scope="col">Venta</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Caja</th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="num">Vendidas</th>
+                <th scope="col" class="num">Devueltas</th>
+                <th scope="col" class="num">Disponible</th>
+                <th scope="col" class="num">Precio unit.</th>
+                <th scope="col" class="col-acciones">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of b.resultados; track r.ventaDetalleId) {
+                <tr [class.fila-activa]="reversandoId() === r.ventaDetalleId">
+                  <td class="venta-id">#{{ r.ventaId }}</td>
+                  <td class="col-fecha">{{ r.fechaVenta | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    @if (r.cajaId) { #{{ r.cajaId }} } @else { — }
+                    @if (r.cajaPropia) {
+                      <span class="badge-caja badge-caja--propia">TU CAJA</span>
+                    } @else if (r.cajaAbierta) {
+                      <span class="badge-caja">ABIERTA</span>
+                    }
+                    @if (r.vendidoPor) { <span class="sub">{{ r.vendidoPor }}</span> }
+                  </td>
+                  <td>
+                    {{ r.nombre }}
+                    @if (r.comboId) {
+                      <span class="badge-combo" aria-label="Combo">COMBO</span>
+                    }
+                  </td>
+                  <td class="num">{{ r.cantidadVendida | number: '1.0-2' }}</td>
+                  <td class="num">{{ r.cantidadDevuelta | number: '1.0-2' }}</td>
+                  <td class="num disponible">{{ r.disponible | number: '1.0-2' }}</td>
+                  <td class="num">{{ r.precioUnitario | number: '1.0-2' }}</td>
+                  <td class="td-accion col-acciones">
+                    @if (r.disponible <= 0) {
+                      <span class="devuelto">Ya devuelto</span>
+                    } @else if (reversandoId() === r.ventaDetalleId) {
+                      <div class="reverso-form">
+                        <label [for]="'cant-' + r.ventaDetalleId" class="reverso-label">
+                          {{ r.comboId ? 'Combos a devolver' : 'Cantidad' }} (máx. {{ r.disponible | number: '1.0-2' }})
+                        </label>
+                        <input
+                          [id]="'cant-' + r.ventaDetalleId"
+                          type="number"
+                          class="reverso-input"
+                          [value]="cantidad()"
+                          (input)="actualizarCantidad($event)"
+                          (keydown.enter)="confirmar(r)"
+                          (keydown.escape)="cancelar()"
+                          min="1"
+                          [max]="r.disponible"
+                          step="1"
+                          [disabled]="enviando()"
+                          [attr.aria-invalid]="errorCantidad() !== null"
+                          [attr.aria-describedby]="'cant-msg-' + r.ventaDetalleId"
+                        />
+                        <button
+                          class="btn-confirmar"
+                          type="button"
+                          (click)="confirmar(r)"
+                          [disabled]="enviando() || errorCantidad() !== null"
+                        >{{ enviando() ? 'Procesando...' : 'Confirmar' }}</button>
+                        <button class="btn-cancelar" type="button" (click)="cancelar()" [disabled]="enviando()">Cancelar</button>
+                        <div [id]="'cant-msg-' + r.ventaDetalleId" class="reverso-mensajes" aria-live="polite">
+                          @if (errorCantidad(); as msg) {
+                            <p class="reverso-error">{{ msg }}</p>
+                          } @else if (montoDevolver() !== null) {
+                            <p class="reverso-monto">Se devuelven $ {{ montoDevolver() | number: '1.0-2' }} desde tu caja.</p>
+                          }
+                          @if (r.comboId) {
+                            <p class="reverso-hint">Vuelven al inventario todos los productos del combo por cada unidad.</p>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <button class="btn-reversar" type="button" (click)="iniciar(r)"
+                              [attr.aria-label]="'Devolver ' + r.nombre + ' de la venta ' + r.ventaId">
+                        Devolver
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+
+</div>

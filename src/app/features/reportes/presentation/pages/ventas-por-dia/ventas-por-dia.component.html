@@ -1,0 +1,271 @@
+<div class="page">
+  <div class="toolbar">
+    <div>
+      <h1>Ventas por día</h1>
+      <p class="toolbar-hint">
+        Productos y combos vendidos en la fecha, en todas las cajas. Las devoluciones restan el día en que se hicieron.
+      </p>
+    </div>
+    <button type="button" class="btn-secondary" (click)="descargarCsv()" [disabled]="!datos() || datos()!.filas.length === 0">
+      Descargar CSV
+    </button>
+  </div>
+
+  <div class="tarjeta filtros">
+    <div class="navegacion-fecha" role="group" aria-label="Fecha consultada">
+      <button type="button" class="btn-icon" (click)="moverDia(-1)" [disabled]="cargando()" aria-label="Día anterior">
+        ‹ Anterior
+      </button>
+      <div class="field">
+        <label for="ventas-dia-fecha" class="visually-hidden">Fecha</label>
+        <input
+          id="ventas-dia-fecha"
+          type="date"
+          [value]="fecha()"
+          [max]="hoy()"
+          (change)="cambiarFecha($any($event.target).value)"
+        />
+      </div>
+      <button
+        type="button"
+        class="btn-icon"
+        (click)="moverDia(1)"
+        [disabled]="cargando() || fecha() >= hoy()"
+        aria-label="Día siguiente"
+      >
+        Siguiente ›
+      </button>
+      <button type="button" class="btn-icon" (click)="irAHoy()" [disabled]="cargando() || fecha() === hoy()">Hoy</button>
+    </div>
+    <button type="button" class="btn-primary" (click)="consultar()" [disabled]="cargando()">
+      {{ cargando() ? 'Consultando…' : 'Actualizar' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+
+  @if (datos(); as d) {
+    @if (d.resumen.cajasAbiertas > 0) {
+      <p class="aviso aviso--en-curso" role="status">
+        {{ d.resumen.cajasAbiertas === 1 ? 'Hay una caja abierta' : 'Hay ' + d.resumen.cajasAbiertas + ' cajas abiertas' }}:
+        las cifras incluyen sus ventas hasta ahora y pueden seguir cambiando.
+      </p>
+    }
+
+    <div class="resumen" aria-live="polite">
+      <div class="kpi">
+        <span class="kpi-etiqueta">Total vendido</span>
+        <span class="kpi-valor">$ {{ d.resumen.totalVendido | number: '1.0-0' }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-etiqueta">Ventas</span>
+        <span class="kpi-valor">{{ d.resumen.numeroVentas | number }}</span>
+        <span class="kpi-detalle">Ticket promedio: $ {{ d.resumen.ticketPromedio | number: '1.0-0' }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-etiqueta">Devoluciones del día</span>
+        <span class="kpi-valor">$ {{ d.resumen.totalDevuelto | number: '1.0-0' }}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-etiqueta">Neto</span>
+        <span class="kpi-valor">$ {{ d.resumen.neto | number: '1.0-0' }}</span>
+      </div>
+    </div>
+
+    @if (d.cajas.length > 0) {
+      <section class="tarjeta" aria-labelledby="ventas-dia-cajas">
+        <h2 id="ventas-dia-cajas" class="tarjeta-titulo">Cajas del día</h2>
+        <ul class="cajas">
+          @for (c of d.cajas; track c.id) {
+            <li class="caja">
+              <div class="caja-cabecera">
+                <span class="caja-nombre">Caja #{{ c.id }} · {{ c.usuario ?? 'Sin usuario' }}</span>
+                @if (c.abierta) {
+                  <span class="badge badge--pendiente">Abierta</span>
+                } @else {
+                  <span class="badge badge--inactivo">Cerrada</span>
+                }
+              </div>
+              <span class="caja-detalle">
+                {{ c.apertura | date: 'd MMM, h:mm a' }} –
+                {{ c.cierre ? (c.cierre | date: 'd MMM, h:mm a') : 'en curso' }}
+              </span>
+              <span class="caja-detalle">
+                {{ c.numeroVentas }} venta(s) · $ {{ c.totalVendido | number: '1.0-0' }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="filtros-tabla">
+      <div class="field buscador">
+        <label for="ventas-dia-buscar">Buscar</label>
+        <input
+          id="ventas-dia-buscar"
+          type="text"
+          placeholder="Nombre o área"
+          autocomplete="off"
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)"
+        />
+      </div>
+      @if (hayCombos()) {
+        <div class="field">
+          <label for="ventas-dia-tipo">Mostrar</label>
+          <select id="ventas-dia-tipo" [value]="filtroTipo()" (change)="filtroTipo.set($any($event.target).value)">
+            <option value="TODOS">Productos y combos</option>
+            <option value="PRODUCTO">Solo productos</option>
+            <option value="COMBO">Solo combos</option>
+          </select>
+        </div>
+      }
+      @if (!d.esHoy) {
+        <p class="hint-msg nota-stock">El stock actual solo se muestra al consultar el día de hoy.</p>
+      }
+    </div>
+
+    <div class="table-wrapper">
+      <table aria-label="Ventas por producto">
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ariaOrden('nombre')">
+              <button type="button" class="orden" (click)="ordenarPor('nombre')">Producto</button>
+            </th>
+            @if (hayAreas()) {
+              <th scope="col" [attr.aria-sort]="ariaOrden('area')">
+                <button type="button" class="orden" (click)="ordenarPor('area')">Área</button>
+              </th>
+            }
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('cantidadVendida')">
+              <button type="button" class="orden" (click)="ordenarPor('cantidadVendida')">Vendidas</button>
+            </th>
+            @if (hayEnCombos()) {
+              <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('cantidadEnCombos')">
+                <button type="button" class="orden" (click)="ordenarPor('cantidadEnCombos')" title="Unidades que salieron dentro de combos">
+                  En combos
+                </button>
+              </th>
+            }
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('cantidadDevuelta')">
+              <button type="button" class="orden" (click)="ordenarPor('cantidadDevuelta')">Devueltas</button>
+            </th>
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('cantidadNeta')">
+              <button type="button" class="orden" (click)="ordenarPor('cantidadNeta')">Netas</button>
+            </th>
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('numeroVentas')">
+              <button type="button" class="orden" (click)="ordenarPor('numeroVentas')" title="Ventas en las que aparece">
+                Ventas
+              </button>
+            </th>
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('totalVendido')">
+              <button type="button" class="orden" (click)="ordenarPor('totalVendido')">Total vendido</button>
+            </th>
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('totalDevuelto')">
+              <button type="button" class="orden" (click)="ordenarPor('totalDevuelto')">Devuelto</button>
+            </th>
+            <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('totalNeto')">
+              <button type="button" class="orden" (click)="ordenarPor('totalNeto')">Neto</button>
+            </th>
+            @if (d.esHoy) {
+              <th scope="col" class="col-num" [attr.aria-sort]="ariaOrden('stockActual')">
+                <button type="button" class="orden" (click)="ordenarPor('stockActual')">Stock actual</button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.tipo + f.id) {
+            <tr>
+              <td class="col-name">
+                {{ nombreCompleto(f) }}
+                @if (f.tipo === 'COMBO') {
+                  <span class="badge badge--combo">Combo</span>
+                }
+                @if (!f.activo) {
+                  <span class="badge badge--inactivo">Inactivo</span>
+                }
+              </td>
+              @if (hayAreas()) {
+                <td class="col-muted">{{ f.area ?? '—' }}</td>
+              }
+              <td class="col-num">{{ f.cantidadVendida | number: '1.0-2' }}</td>
+              @if (hayEnCombos()) {
+                <td class="col-num col-muted">{{ f.cantidadEnCombos ? (f.cantidadEnCombos | number: '1.0-2') : '—' }}</td>
+              }
+              <td class="col-num" [class.col-muted]="!f.cantidadDevuelta">
+                {{ f.cantidadDevuelta ? (f.cantidadDevuelta | number: '1.0-2') : '—' }}
+              </td>
+              <td class="col-num col-total">{{ f.cantidadNeta | number: '1.0-2' }}</td>
+              <td class="col-num">{{ f.numeroVentas }}</td>
+              <td class="col-num">$ {{ f.totalVendido | number: '1.0-0' }}</td>
+              <td class="col-num" [class.col-muted]="!f.totalDevuelto">
+                {{ f.totalDevuelto ? '$ ' + (f.totalDevuelto | number: '1.0-0') : '—' }}
+              </td>
+              <td class="col-num col-total">$ {{ f.totalNeto | number: '1.0-0' }}</td>
+              @if (d.esHoy) {
+                <td class="col-num">
+                  @if (f.stockActual === null) {
+                    <span class="col-muted" title="Los combos no llevan stock propio">—</span>
+                  } @else {
+                    <span
+                      class="stock"
+                      [class.stock--agotado]="estadoStock(f) === 'agotado'"
+                      [class.stock--bajo]="estadoStock(f) === 'bajo'"
+                      [attr.title]="tituloStock(f) || null"
+                    >
+                      {{ f.stockActual | number: '1.0-2' }}
+                      @if (estadoStock(f)) {
+                        <span class="visually-hidden">({{ tituloStock(f) }})</span>
+                      }
+                    </span>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="12" class="state-cell">
+                {{ d.filas.length === 0 ? 'No hubo ventas ni devoluciones en esta fecha.' : 'Ningún producto coincide con la búsqueda.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+        @if (filas().length > 1) {
+          <tfoot>
+            <tr>
+              <th scope="row">Total ({{ filas().length }})</th>
+              @if (hayAreas()) {
+                <td></td>
+              }
+              <td class="col-num">{{ totales().vendidas | number: '1.0-2' }}</td>
+              @if (hayEnCombos()) {
+                <td class="col-num">{{ totales().enCombos | number: '1.0-2' }}</td>
+              }
+              <td class="col-num">{{ totales().devueltas | number: '1.0-2' }}</td>
+              <td class="col-num">{{ totales().netas | number: '1.0-2' }}</td>
+              <td></td>
+              <td class="col-num">$ {{ totales().vendido | number: '1.0-0' }}</td>
+              <td class="col-num">$ {{ totales().devuelto | number: '1.0-0' }}</td>
+              <td class="col-num">$ {{ totales().neto | number: '1.0-0' }}</td>
+              @if (d.esHoy) {
+                <td></td>
+              }
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+
+    @if (hayEnCombos()) {
+      <p class="hint-msg">
+        "En combos" son unidades que salieron dentro de combos: su dinero se cuenta en la fila del combo, no en la del producto.
+      </p>
+    }
+  } @else if (cargando()) {
+    <p class="hint-msg" role="status">Consultando…</p>
+  }
+</div>

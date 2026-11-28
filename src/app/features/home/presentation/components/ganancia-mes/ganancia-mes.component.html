@@ -1,0 +1,40 @@
+<app-widget-marco
+  titulo="Ganancia bruta del mes"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.ventas === 0"
+  mensajeVacio="Sin ventas registradas este mes"
+>
+  @if (datos(); as g) {
+    <div>
+      <strong
+        class="valor-grande"
+        [class.positivo]="g.ganancia > 0"
+        [class.negativo]="g.ganancia < 0"
+      >
+        @if (g.ganancia < 0) { −$&nbsp;{{ -g.ganancia | number:'1.0-0' }} } @else { $&nbsp;{{ g.ganancia | number:'1.0-0' }} }
+      </strong>
+      @if (g.margen !== null) {
+        <p class="widget-sub">Margen de {{ g.margen | number:'1.1-1' }}&nbsp;% sobre lo vendido</p>
+      }
+    </div>
+
+    <dl class="filas">
+      <div class="fila"><dt>Ventas</dt><dd>$&nbsp;{{ g.ventas | number:'1.0-0' }}</dd></div>
+      @if (g.devoluciones > 0) {
+        <div class="fila"><dt>− Devoluciones</dt><dd>$&nbsp;{{ g.devoluciones | number:'1.0-0' }}</dd></div>
+      }
+      @if (g.impuestos > 0) {
+        <div class="fila"><dt>− Impuestos cobrados</dt><dd>$&nbsp;{{ g.impuestos | number:'1.0-0' }}</dd></div>
+      }
+      <div class="fila"><dt>− Costo de lo vendido</dt><dd>$&nbsp;{{ g.costoVendido | number:'1.0-0' }}</dd></div>
+    </dl>
+
+    @if (g.productosSinCosto > 0) {
+      <p class="aviso" role="note">
+        {{ g.productosSinCosto }} {{ g.productosSinCosto === 1 ? 'producto vendido no tiene' : 'productos vendidos no tienen' }}
+        costo registrado (sin compras), así que la ganancia real puede ser menor.
+      </p>
+    }
+  }
+</app-widget-marco>

@@ -1,0 +1,9 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+dl, dd { margin: 0; }
+.fila dd {
+  font-weight: 600;
+  white-space: nowrap;
+}

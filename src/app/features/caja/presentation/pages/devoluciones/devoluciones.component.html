@@ -10,7 +10,10 @@
     </div>
   } @else {
     <div class="toolbar">
-      <h2>Devoluciones</h2>
+      <div class="toolbar__titulos">
+        <h2>Devoluciones por código</h2>
+        <p class="toolbar__desc">Escanea el código del ticket o escribe el número de venta para devolver productos de una caja ya cerrada.</p>
+      </div>
     </div>
 
     <div class="busqueda">
@@ -93,10 +96,10 @@
           <thead>
             <tr>
               <th scope="col">Producto</th>
-              <th scope="col">Cantidad</th>
-              <th scope="col">Precio unit.</th>
-              <th scope="col">Subtotal</th>
-              <th scope="col">Acciones</th>
+              <th scope="col" class="col-num">Cantidad</th>
+              <th scope="col" class="col-num">Precio unit.</th>
+              <th scope="col" class="col-num">Subtotal</th>
+              <th scope="col" class="col-acciones">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -108,10 +111,10 @@
                     <span class="badge-combo" aria-label="Producto de combo">COMBO</span>
                   }
                 </td>
-                <td>{{ item.cantidad | number:'1.0-2' }}</td>
-                <td>{{ item.precioUnitario | number:'1.0-2' }}</td>
-                <td>{{ item.subtotal | number:'1.0-2' }}</td>
-                <td class="td-accion">
+                <td class="col-num">{{ item.cantidad | number:'1.0-2' }}</td>
+                <td class="col-num">{{ item.precioUnitario | number:'1.0-2' }}</td>
+                <td class="col-num">{{ item.subtotal | number:'1.0-2' }}</td>
+                <td class="td-accion col-acciones">
                   @if (reversandoDetalleId() === item.id) {
                     <div class="reverso-form">
                       <label [for]="'cant-' + item.id" class="reverso-label">

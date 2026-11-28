@@ -89,3 +89,18 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   line-height: 1.25;
 }
+
+// ── Tablas: cada valor se alinea igual que el título de su columna ───────────
+// Texto, fechas y estados: izquierda (lo normal). Números (cantidades, dinero,
+// porcentajes, ids): derecha, poniendo la clase en el <th> Y en el <td>.
+// Acciones: derecha. Va global y con !important para ganarle a las reglas
+// `th { text-align: left }` de cada componente (si no, el título queda a un lado
+// y el valor al otro). Cifras de ancho fijo para que las unidades queden en columna.
+:is(th, td):is(.col-num, .col-number, .num) {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(th, td):is(.col-acciones, .acciones, .col-actions) {
+  text-align: right !important;
+}

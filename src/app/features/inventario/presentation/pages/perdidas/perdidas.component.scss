@@ -33,9 +33,12 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
+  // Espacio reservado para el mensaje de error (va posicionado debajo del input).
+  padding-bottom: 0.5rem;
 }
 
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
@@ -47,8 +50,16 @@
     color: var(--color-text-muted);
   }
 
+  // Fuera del flujo: así no cambia la altura del campo ni desalinea el botón
+  // "Buscar producto" y "Registrar pérdida" (la fila se alinea por abajo).
   &__error {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.25rem;
     font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
     color: var(--color-error);
   }
 
@@ -215,4 +226,20 @@
       padding: 2.5rem 1rem;
     }
   }
+}
+
+// Misma altura para los controles de la fila (buscar/producto elegido, cantidad y registrar):
+// con align-items: flex-end quedan simétricos arriba y abajo.
+.btn-buscar,
+.producto-seleccionado,
+.field input[type='number'],
+.btn-registrar {
+  box-sizing: border-box;
+  height: 2.375rem;
+}
+
+// El contenido (nombre + "Quitar") se centra con flex: sin padding vertical cabe en esa altura.
+.producto-seleccionado {
+  padding-top: 0;
+  padding-bottom: 0;
 }

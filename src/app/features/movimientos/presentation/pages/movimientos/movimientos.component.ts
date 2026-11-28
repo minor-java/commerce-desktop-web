@@ -39,6 +39,8 @@ const crearTabState = (): TabState => ({
 const TAB_REFERENCIA: Record<TipoMovimiento, string> = {
   ENTRADA: 'COMPRA_DETALLE',
   SALIDA: 'VENTA_DETALLE',
+  // Inventario > Vencimientos: devoluciones al proveedor, bajas por vencimiento y reposiciones del proveedor.
+  RETIRO: 'DEVOLUCION_PROVEEDOR,BAJA_VENCIMIENTO,REPOSICION_PROVEEDOR',
   REVERSO: 'REVERSO',
 };
 
@@ -57,6 +59,7 @@ export class MovimientosComponent implements OnInit {
   readonly tabsList: { tipo: TipoMovimiento; label: string; puedeReversar: boolean }[] = [
     { tipo: 'ENTRADA', label: 'Entradas', puedeReversar: true },
     { tipo: 'SALIDA', label: 'Salidas', puedeReversar: true },
+    { tipo: 'RETIRO', label: 'Retiros y reposiciones', puedeReversar: true },
     { tipo: 'REVERSO', label: 'Reversos', puedeReversar: false },
   ];
 
@@ -76,6 +79,7 @@ export class MovimientosComponent implements OnInit {
   readonly estadoTabs = signal<Record<TipoMovimiento, TabState>>({
     ENTRADA: crearTabState(),
     SALIDA: crearTabState(),
+    RETIRO: crearTabState(),
     REVERSO: crearTabState(),
   });
 
@@ -84,6 +88,20 @@ export class MovimientosComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar('ENTRADA');
+  }
+
+  /** Pestaña "Retiros y reposiciones": de qué tipo es cada fila. */
+  etiquetaRetiro(referenciaTipo: string): string {
+    switch (referenciaTipo) {
+      case 'DEVOLUCION_PROVEEDOR':
+        return 'Devolución';
+      case 'BAJA_VENCIMIENTO':
+        return 'Baja';
+      case 'REPOSICION_PROVEEDOR':
+        return 'Reposición';
+      default:
+        return referenciaTipo;
+    }
   }
 
   seleccionarTab(tipo: TipoMovimiento): void {

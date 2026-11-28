@@ -16,6 +16,7 @@ import { RegistrarVentaUseCase } from '../../../application/use-cases/registrar-
 import { ConsultarCajaUseCase } from '../../../application/use-cases/consultar-caja.use-case';
 import { ItemVenta, ProductoStock } from '../../../domain/venta.model';
 import { ToastService } from '../../../../../shared/services/toast.service';
+import { ModalService } from '../../../../../shared/components/modal/modal.service';
 import { PrintService } from '../../../../../shared/services/print.service';
 import { BuscarProductoDialogComponent } from '../../components/buscar-producto-dialog/buscar-producto-dialog.component';
 import { AuthService } from '../../../../../core/auth/auth.service';
@@ -49,6 +50,7 @@ export class NuevaVentaComponent implements OnInit {
   private readonly registrarVentaUseCase = inject(RegistrarVentaUseCase);
   private readonly consultarCajaUseCase = inject(ConsultarCajaUseCase);
   private readonly toast = inject(ToastService);
+  private readonly modal = inject(ModalService);
   private readonly printService = inject(PrintService);
   private readonly auth = inject(AuthService);
 
@@ -198,9 +200,31 @@ export class NuevaVentaComponent implements OnInit {
     setTimeout(() => this.codigoInputRef()?.nativeElement.focus(), 50);
   }
 
-  onProductoSeleccionadoDesdeDialog(producto: ProductoStock): void {
-    this.cerrarDialogBuscar();
+  async onProductoSeleccionadoDesdeDialog(producto: ProductoStock): Promise<void> {
+    this.dialogBuscarAbierto.set(false);
+    if (!tienePrecio(producto)) {
+      await this.avisarSinPrecio(producto);
+      return;
+    }
     this.abrirModalAgregar(producto);
+  }
+
+  /**
+   * Un producto sin precio de venta no se puede vender: se avisa con un diálogo que exige
+   * pulsar "Aceptar" (un toast pasaría desapercibido y el cajero creería que lo agregó),
+   * y luego se limpia el buscador para seguir escaneando.
+   */
+  private async avisarSinPrecio(producto: ProductoStock): Promise<void> {
+    const input = this.codigoInputRef()?.nativeElement;
+    if (input) input.value = '';
+    await this.modal.openInfo({
+      titulo: 'Producto sin precio de venta',
+      mensaje: `"${producto.nombreCompleto}" no tiene precio de venta asignado, por eso no se agregó a la venta. ` +
+        'Pide a un administrador que le asigne un precio.',
+      alerta: true,
+    });
+    if (input) input.value = '';
+    setTimeout(() => this.codigoInputRef()?.nativeElement.focus(), 50);
   }
 
   async buscar(): Promise<void> {
@@ -210,8 +234,14 @@ export class NuevaVentaComponent implements OnInit {
     if (!codigo || this.buscando()) return;
 
     this.buscando.set(true);
+    let sinPrecio: ProductoStock | null = null;
     try {
       const producto = await this.buscarProductoUseCase.execute(codigo);
+
+      if (!tienePrecio(producto)) {
+        sinPrecio = producto;
+        return;
+      }
 
       const esCombo = !!producto.comboId;
       const maximo = this.maxCantidad(producto);
@@ -252,7 +282,11 @@ export class NuevaVentaComponent implements OnInit {
     } finally {
       this.buscando.set(false);
       if (inputEl) inputEl.value = '';
-      setTimeout(() => inputEl?.focus(), 50);
+      if (sinPrecio) {
+        void this.avisarSinPrecio(sinPrecio);
+      } else {
+        setTimeout(() => inputEl?.focus(), 50);
+      }
     }
   }
 
@@ -480,9 +514,15 @@ export class NuevaVentaComponent implements OnInit {
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error al registrar la venta. Intente nuevamente.';
-      this.toast.show(msg, 'error');
+      // Más tiempo que el normal: el mensaje puede indicar qué producto ajustar.
+      this.toast.show(msg, 'error', 10000);
     } finally {
       this.registrando.set(false);
     }
   }
+}
+
+/** Productos y combos sin precio de venta (null o 0) no se pueden vender. */
+function tienePrecio(producto: ProductoStock): boolean {
+  return typeof producto.precioVenta === 'number' && producto.precioVenta > 0;
 }

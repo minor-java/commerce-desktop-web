@@ -1,0 +1,29 @@
+<app-widget-marco
+  titulo="Descuentos dados en caja"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.lineas === 0"
+  mensajeVacio="Este mes todo se vendió a precio de lista"
+>
+  @if (datos(); as d) {
+    <div>
+      <strong class="valor-grande">$&nbsp;{{ d.total | number:'1.0-0' }}</strong>
+      <p class="widget-sub">
+        Dejado de cobrar en {{ d.lineas }} {{ d.lineas === 1 ? 'producto' : 'productos' }}
+        de {{ d.ventas }} {{ d.ventas === 1 ? 'venta' : 'ventas' }} este mes
+      </p>
+    </div>
+
+    <ul class="lista" aria-label="Descuentos por usuario">
+      @for (u of d.porUsuario; track u.usuario) {
+        <li class="lista-item">
+          <div class="lista-info">
+            <span class="lista-nombre">{{ u.usuario }}</span>
+            <span class="lista-detalle">{{ u.lineas }} {{ u.lineas === 1 ? 'precio modificado' : 'precios modificados' }}</span>
+          </div>
+          <span class="lista-valor">$&nbsp;{{ u.total | number:'1.0-0' }}</span>
+        </li>
+      }
+    </ul>
+  }
+</app-widget-marco>

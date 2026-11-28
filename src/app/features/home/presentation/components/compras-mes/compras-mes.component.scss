@@ -1,0 +1,15 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+dl, dd { margin: 0; }
+.fila dd {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.proporcion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}

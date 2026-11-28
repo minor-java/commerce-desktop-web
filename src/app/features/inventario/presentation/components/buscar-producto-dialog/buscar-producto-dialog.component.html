@@ -40,7 +40,7 @@
               <tr>
                 <th scope="col">Código de barra</th>
                 <th scope="col">Nombre</th>
-                <th scope="col">Contenido</th>
+                <th scope="col" class="col-num">Contenido</th>
                 <th scope="col">Unidad</th>
                 <th scope="col">Estado</th>
               </tr>
@@ -108,7 +108,7 @@
                 >
                   <td class="col-codigo">{{ codigoPrincipal(item) }}</td>
                   <td class="col-name">{{ item.nombre }}</td>
-                  <td>{{ item.presentacionValor ?? '—' }}</td>
+                  <td class="col-num">{{ item.presentacionValor ?? '—' }}</td>
                   <td>{{ item.presentacionUnidad ?? '—' }}</td>
                   <td>
                     <span

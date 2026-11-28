@@ -1,0 +1,21 @@
+@use '../../styles/widget';
+
+:host { display: block; min-width: 0; }
+
+.totales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  dd {
+    margin: 0.125rem 0 0;
+    font-size: 1.375rem;
+  }
+}

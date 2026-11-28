@@ -9,6 +9,8 @@ export interface StockMovimientoItem {
   stockCombo: number;
   activo: boolean;
   codigoBarra: string | null;
+  /** Todos los códigos, el principal primero. */
+  codigosBarras: string[];
 }
 
 export interface StockMovimientoPaginadoRequest {

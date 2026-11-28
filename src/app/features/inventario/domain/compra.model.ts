@@ -14,6 +14,8 @@ export interface CompraDetalle {
   cantidad: number;
   costoUnitario: number;
   subtotal: number;
+  fechaVencimiento: string | null;
+  codigoLote: string | null;
 }
 
 export interface CompraPaginadoRequest {
@@ -46,10 +48,19 @@ export interface DetalleNuevaCompra {
   precioVenta: number;
   cantidad: number;
   costoUnitario: number;
+  /** yyyy-MM-dd; obligatoria si el producto controla vencimiento. */
+  fechaVencimiento: string | null;
+  codigoLote: string | null;
 }
 
 export interface GuardarCompraRequest {
   proveedor?: string;
   observacion?: string;
-  detalles: { productoId: number; cantidad: number; costoUnitario: number }[];
+  detalles: {
+    productoId: number;
+    cantidad: number;
+    costoUnitario: number;
+    fechaVencimiento?: string;
+    codigoLote?: string;
+  }[];
 }

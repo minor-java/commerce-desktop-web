@@ -1,0 +1,24 @@
+<section class="widget" [attr.aria-labelledby]="tituloId" [attr.aria-busy]="cargando()">
+  <header class="widget-head">
+    <h2 class="widget-title" [id]="tituloId">{{ titulo() }}</h2>
+    <ng-content select="[widgetAccion]" />
+  </header>
+
+  @if (cargando()) {
+    <div class="skeleton-list" aria-label="Cargando">
+      @for (i of esqueleto(); track i) {
+        <div class="skeleton-row"></div>
+      }
+    </div>
+  } @else if (error()) {
+    <p class="widget-error" role="alert">{{ error() }}</p>
+  } @else if (vacio()) {
+    <ng-content select="[widgetVacio]" />
+    <p class="widget-empty">{{ mensajeVacio() }}</p>
+  } @else {
+    @if (subtitulo()) {
+      <p class="widget-sub">{{ subtitulo() }}</p>
+    }
+    <ng-content />
+  }
+</section>

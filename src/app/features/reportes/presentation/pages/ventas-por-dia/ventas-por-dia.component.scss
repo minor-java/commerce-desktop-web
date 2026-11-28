@@ -1,0 +1,165 @@
+@use '../../../../configuracion/presentation/styles/configuracion';
+@use '../../../../configuracion/presentation/styles/formulario-config';
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.filtros {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.navegacion-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.kpi-etiqueta,
+.kpi-detalle {
+  font-size: 0.8125rem;
+  color: var(--color-nav-text);
+}
+
+.kpi-valor {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.cajas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caja {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.caja-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.caja-nombre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.caja-detalle {
+  font-size: 0.8125rem;
+  color: var(--color-nav-text);
+}
+
+.filtros-tabla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.buscador {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.nota-stock {
+  margin: 0 0 0.5rem auto;
+  font-size: 0.8125rem;
+}
+
+// Encabezados ordenables: botón que hereda el aspecto del th.
+.orden {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover { color: var(--color-text); }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+th[aria-sort='ascending'] .orden::after { content: ' ▲'; }
+th[aria-sort='descending'] .orden::after { content: ' ▼'; }
+
+.col-total { font-weight: 600; }
+
+.badge--combo {
+  margin-left: 0.375rem;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.col-name .badge--inactivo { margin-left: 0.375rem; }
+
+.stock {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+
+  &--agotado { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  &--bajo { background: #fef3c7; color: #92400e; font-weight: 600; }
+}
+
+tfoot {
+  th,
+  td {
+    padding: 0.625rem 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-top: 2px solid var(--color-border);
+  }
+
+  th { text-align: left; }
+}

@@ -63,6 +63,11 @@ export const routes: Routes = [
           import('./features/configuracion/configuracion.routes').then(m => m.configuracionRoutes),
       },
       {
+        path: 'reportes',
+        loadChildren: () =>
+          import('./features/reportes/reportes.routes').then(m => m.reportesRoutes),
+      },
+      {
         path: 'sin-acceso',
         loadComponent: () =>
           import('./shared/components/sin-acceso/sin-acceso.component').then(m => m.SinAccesoComponent),

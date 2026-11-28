@@ -1,0 +1,28 @@
+<app-widget-marco
+  titulo="Valor del inventario"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.totalProductos === 0"
+  mensajeVacio="Aún no hay productos en inventario"
+>
+  @if (datos(); as v) {
+    <div>
+      <strong class="valor-grande">$&nbsp;{{ v.costoTotalInventario | number:'1.0-0' }}</strong>
+      <p class="widget-sub">A costo (stock × costo promedio)</p>
+    </div>
+
+    <dl class="filas">
+      <div class="fila"><dt>A precio de venta</dt><dd>$&nbsp;{{ v.valorVentaTotal | number:'1.0-0' }}</dd></div>
+      <div class="fila">
+        <dt>Ganancia si se vende todo</dt>
+        <dd [class.positivo]="v.margenBrutoTotal > 0" [class.negativo]="v.margenBrutoTotal < 0">
+          $&nbsp;{{ v.margenBrutoTotal | number:'1.0-0' }}
+          @if (margenPct() !== null) {
+            <span class="muted">({{ margenPct() | number:'1.0-0' }}&nbsp;%)</span>
+          }
+        </dd>
+      </div>
+      <div class="fila fila--total"><dt>Productos en inventario</dt><dd>{{ v.totalProductos | number:'1.0-0' }}</dd></div>
+    </dl>
+  }
+</app-widget-marco>

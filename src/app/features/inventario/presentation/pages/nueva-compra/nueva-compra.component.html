@@ -73,6 +73,7 @@
         <thead>
           <tr>
             <th scope="col">Nombre</th>
+            <th scope="col">Vence / Lote</th>
             <th scope="col" class="col-number">Cantidad</th>
             <th scope="col" class="col-number">Costo Unitario</th>
             <th scope="col" class="col-number">Subtotal</th>
@@ -83,6 +84,10 @@
           @for (det of detalles(); track det.uid) {
             <tr>
               <td>{{ det.nombreCompleto }}</td>
+              <td>
+                {{ det.fechaVencimiento ? (det.fechaVencimiento | date:'dd/MM/yyyy') : '—' }}
+                @if (det.codigoLote) { <span class="lote-codigo">· {{ det.codigoLote }}</span> }
+              </td>
               <td class="col-number">{{ det.cantidad | number:'1.0-2' }}</td>
               <td class="col-number">{{ det.costoUnitario | number:'1.0-2' }}</td>
               <td class="col-number">{{ det.cantidad * det.costoUnitario | number:'1.0-2' }}</td>
@@ -214,6 +219,59 @@
               </span>
             }
           </div>
+
+          <div class="field-group">
+            <div class="field">
+              <label for="fecha-vencimiento" class="field-label">
+                Fecha de vencimiento
+                @if (requiereFecha()) { <span class="required-mark" aria-hidden="true">*</span> }
+              </label>
+              <input
+                id="fecha-vencimiento"
+                type="date"
+                class="field-input"
+                formControlName="fechaVencimiento"
+                [min]="hoy"
+                [max]="fechaMaxima"
+                [required]="requiereFecha()"
+                (input)="onFechaVencimiento($event)"
+                [attr.aria-invalid]="errorFecha() ? true : null"
+                aria-describedby="fecha-ayuda"
+              />
+            </div>
+            <div class="field">
+              <label for="codigo-lote" class="field-label">Número de lote</label>
+              <input
+                id="codigo-lote"
+                type="text"
+                class="field-input"
+                formControlName="codigoLote"
+                maxlength="40"
+                placeholder="Opcional"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <p id="fecha-ayuda" class="lote-ayuda">
+            @if (errorFecha()) {
+              <span class="field-error" role="alert">{{ errorFecha() }}</span>
+            } @else if (avisoRetiro()) {
+              <span class="lote-aviso" role="status">{{ avisoRetiro() }}</span>
+            } @else if (requiereFecha()) {
+              Este producto controla vencimiento: se vende primero lo que vence antes.
+            } @else {
+              Opcional. Si la ingresa, el producto pasa a controlar vencimiento.
+            }
+          </p>
+          @if (lotesProducto()?.lotes?.length) {
+            <p class="lote-ayuda">
+              Lotes en inventario:
+              @for (l of lotesProducto()!.lotes; track l.id; let ultimo = $last) {
+                {{ l.cantidadDisponible | number:'1.0-2' }} u.
+                {{ l.fechaVencimiento ? 'vence ' + (l.fechaVencimiento | date:'dd/MM/yyyy') : 'sin fecha' }}@if (!ultimo) {; }
+              }
+            </p>
+          }
         </form>
       </div>
 

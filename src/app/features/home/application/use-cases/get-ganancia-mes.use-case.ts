@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { DASHBOARD_REPOSITORY } from '../ports/dashboard.repository.token';
+import { GananciaMes } from '../../domain/dashboard.model';
 
 @Injectable({ providedIn: 'root' })
-export class GetEstadoCajaUseCase {
+export class GetGananciaMesUseCase {
   private readonly repo = inject(DASHBOARD_REPOSITORY);
 
-  execute(usuarioId: number): Promise<boolean> {
-    return this.repo.tieneCajaActiva(usuarioId);
+  execute(): Promise<GananciaMes> {
+    return this.repo.getGananciaMes();
   }
 }

@@ -1,0 +1,479 @@
+<div class="page">
+  <div class="toolbar">
+    <div>
+      <h2>Vencimientos</h2>
+      @if (datos(); as d) {
+        <p class="reglas">
+          Retiro {{ d.diasRetiroGeneral }} días antes del vencimiento · aviso {{ d.diasAviso }} días antes ·
+          venta en periodo de retiro: <strong>{{ d.bloquearVentaRetiro ? 'bloqueada' : 'permitida' }}</strong>
+          @if (puedeConfigurar) {
+            · <a routerLink="/configuracion/parametros-venta" class="link">Cambiar</a>
+          }
+        </p>
+      }
+    </div>
+    @if (puedeGestionar && vista() === 'LOTES') {
+      <button type="button" class="btn-secundario" (click)="dialogBuscarAbierto.set(true)">
+        Control por producto
+      </button>
+    }
+  </div>
+
+  <div class="vistas" role="tablist" aria-label="Vistas de vencimientos">
+    <button
+      type="button"
+      role="tab"
+      class="vista"
+      [class.vista--activa]="vista() === 'LOTES'"
+      [attr.aria-selected]="vista() === 'LOTES'"
+      (click)="verVista('LOTES')"
+    >
+      Lotes
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="vista"
+      [class.vista--activa]="vista() === 'DEVOLUCIONES'"
+      [attr.aria-selected]="vista() === 'DEVOLUCIONES'"
+      (click)="verVista('DEVOLUCIONES')"
+    >
+      Devoluciones al proveedor
+      @if (pendientes().length > 0) {
+        <span class="vista__n" [attr.aria-label]="pendientes().length + ' por reponer'">{{ pendientes().length }}</span>
+      }
+    </button>
+  </div>
+
+  @if (vista() === 'LOTES') {
+  <div class="filtros" role="group" aria-label="Filtrar por estado">
+    <button
+      type="button"
+      class="chip"
+      [class.chip--activo]="filtro() === null"
+      [attr.aria-pressed]="filtro() === null"
+      (click)="filtrar(null)"
+    >
+      Todos <span class="chip__n">{{ totalLotes() }}</span>
+    </button>
+    @for (s of semaforos; track s.valor) {
+      <button
+        type="button"
+        class="chip chip--{{ s.valor }}"
+        [class.chip--activo]="filtro() === s.valor"
+        [attr.aria-pressed]="filtro() === s.valor"
+        [title]="s.ayuda"
+        (click)="filtrar(s.valor)"
+      >
+        <span class="punto" aria-hidden="true"></span>
+        {{ s.etiqueta }} <span class="chip__n">{{ datos()?.conteo?.[s.valor] ?? 0 }}</span>
+      </button>
+    }
+    <input
+      type="search"
+      class="buscar"
+      placeholder="Buscar producto, lote o proveedor"
+      aria-label="Buscar producto, lote o proveedor"
+      [formControl]="texto"
+      (input)="onTexto()"
+    />
+  </div>
+
+  <div class="table-wrapper">
+    <table aria-label="Lotes con existencias">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Lote</th>
+          <th scope="col">Proveedor</th>
+          <th scope="col">Vence</th>
+          <th scope="col">Vender hasta</th>
+          <th scope="col" class="num">Disponible</th>
+          <th scope="col">Estado</th>
+          @if (puedeGestionar) {
+            <th scope="col" class="acciones">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando() && !datos()) {
+          <tr><td [attr.colspan]="puedeGestionar ? 8 : 7" class="state-cell" aria-live="polite">Cargando…</td></tr>
+        } @else {
+          @for (l of datos()?.lotes ?? []; track l.id) {
+            <tr>
+              <td>
+                @if (puedeGestionar) {
+                  <button type="button" class="link-btn" (click)="abrirControl(l.productoId)">{{ l.producto }}</button>
+                } @else {
+                  {{ l.producto }}
+                }
+              </td>
+              <td class="nowrap">{{ l.codigoLote ?? '—' }}</td>
+              <td>{{ l.proveedor ?? '—' }}</td>
+              <td>{{ l.fechaVencimiento ? (l.fechaVencimiento | date:'dd/MM/yyyy') : 'Sin fecha' }}</td>
+              <td>{{ l.fechaLimiteVenta ? (l.fechaLimiteVenta | date:'dd/MM/yyyy') : '—' }}</td>
+              <td class="num">{{ l.cantidadDisponible | number:'1.0-2' }}</td>
+              <td>
+                <span class="estado estado--{{ l.semaforo }}">
+                  <span class="punto" aria-hidden="true"></span>{{ etiqueta(l.semaforo) }}
+                </span>
+                <span class="estado__detalle">
+                  {{ detalle(l) }}@if (!l.vendible) { · no se vende }
+                </span>
+              </td>
+              @if (puedeGestionar) {
+                <td class="acciones">
+                  <button type="button" class="btn-tabla" (click)="abrirEditar(l)">
+                    {{ l.semaforo === 'SIN_FECHA' ? 'Asignar fecha' : 'Corregir' }}
+                  </button>
+                  <button type="button" class="btn-tabla btn-tabla--peligro" (click)="abrirRetirar(l)">Retirar</button>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="puedeGestionar ? 8 : 7" class="state-cell">
+                @if (filtro() || texto.value) {
+                  No hay lotes con ese filtro.
+                } @else {
+                  Aún no hay productos con control de vencimiento. Se activa al registrar una compra con fecha de
+                  vencimiento, o desde "Control por producto".
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  } @else {
+    <div class="filtros filtros--dev">
+      <p class="dev-desc">
+        Lo que el proveedor debe reponer por las devoluciones de producto vencido. La reposición entra al mismo costo
+        de lo devuelto y nunca puede superar lo pendiente.
+      </p>
+      <div class="segmento" role="group" aria-label="Mostrar">
+        <button
+          type="button"
+          class="chip"
+          [class.chip--activo]="soloPendientes()"
+          [attr.aria-pressed]="soloPendientes()"
+          (click)="verPendientes(true)"
+        >
+          Pendientes <span class="chip__n">{{ pendientes().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.chip--activo]="!soloPendientes()"
+          [attr.aria-pressed]="!soloPendientes()"
+          (click)="verPendientes(false)"
+        >
+          Todas
+        </button>
+      </div>
+    </div>
+    @if (soloPendientes() && pendientes().length > 0) {
+      <p class="dev-total">Valor por reponer: <strong>{{ totalPendiente() | number:'1.0-0' }}</strong></p>
+    }
+
+    <div class="table-wrapper">
+      <table aria-label="Devoluciones al proveedor">
+        <thead>
+          <tr>
+            <th scope="col">Devuelto el</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Lote devuelto</th>
+            <th scope="col">Proveedor</th>
+            <th scope="col" class="num">Devueltas</th>
+            <th scope="col" class="num">Repuestas</th>
+            <th scope="col" class="num">Pendientes</th>
+            <th scope="col" class="num">Valor pendiente</th>
+            @if (puedeGestionar) {
+              <th scope="col" class="acciones">Acciones</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargandoDev() && devoluciones().length === 0) {
+            <tr><td [attr.colspan]="puedeGestionar ? 9 : 8" class="state-cell" aria-live="polite">Cargando…</td></tr>
+          } @else {
+            @for (d of devoluciones(); track d.movimientoId) {
+              <tr>
+                <td class="nowrap">{{ d.fecha | date:'dd/MM/yyyy' }}</td>
+                <td>{{ d.producto }}</td>
+                <td class="nowrap">
+                  {{ d.codigoLote ?? 'Sin número' }}
+                  <span class="estado__detalle">
+                    {{ d.fechaVencimiento ? 'vence ' + (d.fechaVencimiento | date:'dd/MM/yyyy') : 'sin fecha' }}
+                  </span>
+                </td>
+                <td>{{ d.proveedor ?? '—' }}</td>
+                <td class="num">{{ d.devuelto | number:'1.0-2' }}</td>
+                <td class="num">{{ d.repuesto | number:'1.0-2' }}</td>
+                <td class="num">
+                  @if (d.pendiente > 0) {
+                    <strong>{{ d.pendiente | number:'1.0-2' }}</strong>
+                  } @else {
+                    <span class="repuesta">Repuesta</span>
+                  }
+                </td>
+                <td class="num">{{ d.valorPendiente | number:'1.0-0' }}</td>
+                @if (puedeGestionar) {
+                  <td class="acciones">
+                    @if (d.pendiente > 0) {
+                      <button type="button" class="btn-tabla" (click)="abrirReponer(d)">Registrar reposición</button>
+                    }
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="puedeGestionar ? 9 : 8" class="state-cell">
+                  @if (soloPendientes()) {
+                    No hay reposiciones pendientes. Aparecen aquí al retirar un lote como "Devolución al proveedor".
+                  } @else {
+                    Aún no hay devoluciones al proveedor.
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- Modal: registrar reposición -->
+@if (devolucionReponer(); as d) {
+  <div class="modal-backdrop" role="presentation" (click)="cerrarModales()">
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-reponer-titulo"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="cerrarModales()"
+    >
+      <div class="modal-header">
+        <h2 id="modal-reponer-titulo" class="modal-titulo">Registrar reposición</h2>
+        <p class="modal-sub">
+          {{ d.producto }}{{ d.proveedor ? ' · ' + d.proveedor : '' }} ·
+          pendientes {{ d.pendiente | number:'1.0-2' }} de {{ d.devuelto | number:'1.0-2' }}
+        </p>
+      </div>
+      <form class="modal-body" [formGroup]="repForm" (ngSubmit)="guardarReponer()">
+        <div class="field">
+          <label for="rep-cantidad" class="field-label">
+            Unidades recibidas (máximo {{ d.pendiente | number:'1.0-2' }})
+            <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input id="rep-cantidad" type="number" min="1" [max]="d.pendiente" class="field-input" formControlName="cantidad" />
+        </div>
+        <div class="field">
+          <label for="rep-fecha" class="field-label">
+            Fecha de vencimiento <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input id="rep-fecha" type="date" class="field-input" formControlName="fecha" [max]="fechaMaxima" required />
+        </div>
+        @if (avisoFechaReponer(); as aviso) {
+          <p class="aviso" role="status">{{ aviso }}</p>
+        }
+        <div class="field">
+          <label for="rep-codigo" class="field-label">Número de lote</label>
+          <input
+            id="rep-codigo"
+            type="text"
+            maxlength="40"
+            class="field-input"
+            formControlName="codigo"
+            placeholder="Opcional"
+            autocomplete="off"
+          />
+        </div>
+        <p class="nota">
+          Entra al inventario como un lote nuevo, al costo de lo devuelto ({{ d.costoUnitario | number:'1.0-2' }} c/u):
+          no es una compra y no cambia el costo promedio.
+        </p>
+        @if (errorModal()) {
+          <p class="modal-error" role="alert">{{ errorModal() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-limpiar" (click)="cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Registrando…' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (dialogBuscarAbierto()) {
+  <app-buscar-producto-dialog
+    (productoSeleccionado)="onProductoSeleccionado($event)"
+    (cerrado)="dialogBuscarAbierto.set(false)"
+  />
+}
+
+<!-- Modal: control por producto -->
+@if (productoControl(); as p) {
+  <div class="modal-backdrop" role="presentation" (click)="cerrarModales()">
+    <div
+      class="modal-card modal-card--wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-control-titulo"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="cerrarModales()"
+    >
+      <div class="modal-header">
+        <h2 id="modal-control-titulo" class="modal-titulo">{{ p.producto }}</h2>
+        <p class="modal-sub">Stock actual: {{ p.stock | number:'1.0-2' }}</p>
+      </div>
+      <form class="modal-body" [formGroup]="ctrlForm" (ngSubmit)="guardarControl()">
+        <label class="check">
+          <input type="checkbox" formControlName="activo" />
+          <span>Controlar fecha de vencimiento (exigir la fecha al comprar y vender por FEFO)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" formControlName="diasPropios" />
+          <span>Días de retiro propios para este producto (general: {{ datos()?.diasRetiroGeneral }})</span>
+        </label>
+        @if (diasPropios()) {
+          <div class="field field--corto">
+            <label for="ctrl-dias" class="field-label">Días antes del vencimiento</label>
+            <input id="ctrl-dias" type="number" min="0" max="730" class="field-input" formControlName="dias" />
+          </div>
+        }
+
+        @if (p.controlaVencimiento) {
+          <div class="lotes-producto">
+            <h3 class="sub-titulo">Lotes con existencias (orden en que se venden)</h3>
+            @for (l of p.lotes; track l.id) {
+              <div class="lote-fila">
+                <span class="estado estado--{{ l.semaforo }}"><span class="punto" aria-hidden="true"></span></span>
+                <span class="lote-fila__fecha">{{ l.fechaVencimiento ? (l.fechaVencimiento | date:'dd/MM/yyyy') : 'Sin fecha' }}</span>
+                <span class="lote-fila__codigo">{{ l.codigoLote ?? '' }}</span>
+                <span class="lote-fila__cant">{{ l.cantidadDisponible | number:'1.0-2' }} u.</span>
+                <button type="button" class="btn-tabla" (click)="abrirEditar(l)">
+                  {{ l.semaforo === 'SIN_FECHA' ? 'Asignar fecha' : 'Corregir' }}
+                </button>
+              </div>
+            } @empty {
+              <p class="vacio">Sin unidades en lotes.</p>
+            }
+          </div>
+        }
+
+        @if (errorModal() && !loteEditar() && !loteRetirar()) {
+          <p class="modal-error" role="alert">{{ errorModal() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-limpiar" (click)="cerrarModales()">Cerrar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando()">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal: corregir / separar -->
+@if (loteEditar(); as l) {
+  <div class="modal-backdrop" role="presentation" (click)="loteEditar.set(null)">
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-editar-titulo"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="loteEditar.set(null)"
+    >
+      <div class="modal-header">
+        <h2 id="modal-editar-titulo" class="modal-titulo">
+          {{ l.semaforo === 'SIN_FECHA' ? 'Asignar fecha' : 'Corregir lote' }}
+        </h2>
+        <p class="modal-sub">{{ l.producto }} · {{ l.cantidadDisponible | number:'1.0-2' }} unidades</p>
+      </div>
+      <form class="modal-body" [formGroup]="editForm" (ngSubmit)="guardarEditar()">
+        <label class="check">
+          <input type="checkbox" formControlName="separar" />
+          <span>Solo una parte de las unidades tiene esta fecha (separar en otro lote)</span>
+        </label>
+        @if (separar()) {
+          <div class="field">
+            <label for="edit-cantidad" class="field-label">Unidades a separar</label>
+            <input id="edit-cantidad" type="number" min="1" [max]="l.cantidadDisponible" class="field-input" formControlName="cantidad" />
+          </div>
+        }
+        <div class="field">
+          <label for="edit-fecha" class="field-label">Fecha de vencimiento <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="edit-fecha" type="date" class="field-input" formControlName="fecha" [max]="fechaMaxima" required />
+        </div>
+        <div class="field">
+          <label for="edit-codigo" class="field-label">Número de lote</label>
+          <input id="edit-codigo" type="text" maxlength="40" class="field-input" formControlName="codigo" placeholder="Opcional" autocomplete="off" />
+        </div>
+        @if (errorModal()) {
+          <p class="modal-error" role="alert">{{ errorModal() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-limpiar" (click)="loteEditar.set(null)">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal: retirar -->
+@if (loteRetirar(); as l) {
+  <div class="modal-backdrop" role="presentation" (click)="loteRetirar.set(null)">
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-retirar-titulo"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="loteRetirar.set(null)"
+    >
+      <div class="modal-header">
+        <h2 id="modal-retirar-titulo" class="modal-titulo">Retirar del inventario</h2>
+        <p class="modal-sub">
+          {{ l.producto }} · lote {{ l.codigoLote ?? 'sin número' }} ·
+          vence {{ l.fechaVencimiento ? (l.fechaVencimiento | date:'dd/MM/yyyy') : 'sin fecha' }}
+        </p>
+      </div>
+      <form class="modal-body" [formGroup]="retForm" (ngSubmit)="guardarRetirar()">
+        <fieldset class="opciones">
+          <legend class="field-label">Motivo</legend>
+          <label class="check">
+            <input type="radio" formControlName="motivo" value="DEVOLUCION_PROVEEDOR" />
+            <span>Devolución al proveedor{{ l.proveedor ? ' (' + l.proveedor + ')' : '' }}</span>
+          </label>
+          <label class="check">
+            <input type="radio" formControlName="motivo" value="BAJA_VENCIMIENTO" />
+            <span>Baja por vencimiento (destrucción)</span>
+          </label>
+        </fieldset>
+        <div class="field">
+          <label for="ret-cantidad" class="field-label">Cantidad (disponible {{ l.cantidadDisponible | number:'1.0-2' }})</label>
+          <input id="ret-cantidad" type="number" min="1" [max]="l.cantidadDisponible" class="field-input" formControlName="cantidad" />
+        </div>
+        <p class="nota">Descuenta el stock de este lote. Si fue un error, se puede reversar en Movimientos.</p>
+        @if (errorModal()) {
+          <p class="modal-error" role="alert">{{ errorModal() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-limpiar" (click)="loteRetirar.set(null)">Cancelar</button>
+          <button type="submit" class="btn-danger" [disabled]="guardando()">
+            {{ guardando() ? 'Registrando…' : 'Retirar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -16,19 +16,33 @@
       <table>
         <thead>
           <tr>
-            <th scope="col"># Venta</th>
+            <th scope="col" class="num"># Venta</th>
             <th scope="col">Fecha</th>
-            <th scope="col">Items</th>
-            <th scope="col">Total</th>
+            <th scope="col">Productos</th>
+            <th scope="col" class="num">Ítems</th>
+            <th scope="col" class="num">Total</th>
           </tr>
         </thead>
         <tbody>
           @for (v of ventas(); track v.id) {
             <tr>
-              <td>{{ v.id }}</td>
-              <td>{{ v.fechaCreacion | date:'dd/MM HH:mm' }}</td>
-              <td>{{ v.cantidadItems }}</td>
-              <td class="td-money">$ {{ v.total | number:'1.0-0' }}</td>
+              <td class="num">{{ v.id }}</td>
+              <td class="nowrap">{{ v.fechaCreacion | date:'dd/MM HH:mm' }}</td>
+              <td class="productos">
+                @for (p of v.productos; track $index; let ultimo = $last) {
+                  <span class="producto">
+                    {{ p.nombre }}@if (p.cantidad !== 1) {<span class="cant">&nbsp;x{{ p.cantidad | number:'1.0-2' }}</span>}
+                    @if (p.combo) {<span class="tag tag--combo">Combo</span>}@if (!ultimo) {<span aria-hidden="true">, </span>}
+                  </span>
+                }
+              </td>
+              <td class="num">{{ v.cantidadItems }}</td>
+              <td class="td-money num">
+                <span class="nowrap">$ {{ v.total | number:'1.0-0' }}</span>
+                @if (v.precioModificado) {
+                  <span class="tag tag--precio" title="Alguna línea se vendió por debajo de su precio de lista">Precio modificado</span>
+                }
+              </td>
             </tr>
           }
         </tbody>

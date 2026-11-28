@@ -112,6 +112,9 @@
                     @if (item.comboId !== null) {
                       <span class="badge-combo" aria-label="Ítem de combo">COMBO</span>
                     }
+                    @if (activeTab() === 'RETIRO') {
+                      <span class="badge-retiro badge-retiro--{{ item.referenciaTipo }}">{{ etiquetaRetiro(item.referenciaTipo) }}</span>
+                    }
                   </td>
                   <td class="col-num">{{ item.cantidad | number:'1.0-2' }}</td>
                   <td class="col-num">{{ item.costoUnitario | number:'1.0-2' }}</td>

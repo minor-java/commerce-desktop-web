@@ -14,7 +14,7 @@
     <table aria-label="Historial de caja">
       <thead>
         <tr>
-          <th scope="col">Monto ingresos</th>
+          <th scope="col" class="col-num">Monto ingresos</th>
           <th scope="col">Estado</th>
           <th scope="col">Diferencia</th>
           <th scope="col">Usuario</th>
@@ -117,7 +117,7 @@
               tabindex="0"
               [attr.aria-label]="'Ver detalle de caja, usuario ' + item.usuario"
             >
-              <td>{{ item.totalIngresos | number:'1.0-2' }}</td>
+              <td class="col-num">{{ item.totalIngresos | number:'1.0-2' }}</td>
               <td>
                 <span
                   class="badge"

@@ -9,6 +9,7 @@ export interface StockMovimientoDto {
   stockCombo: number;
   activo: boolean;
   codigoBarra: string | null;
+  codigosBarras?: string[] | null;
 }
 
 export interface StockResumenDto {

@@ -8,9 +8,21 @@ import { environment } from '../../../environments/environment';
 
 const TOKEN_KEY = 'sc_token';
 const SESSION_KEY = 'sc_session';
-export const RENEWAL_THRESHOLD_MS = 30 * 60 * 1000;
+/**
+ * Cada cuánto se renueva el token. No es por vencimiento (los tokens no expiran):
+ * la renovación relee el usuario, así aplica cambios de rol/permisos y cierra la
+ * sesión si el usuario fue desactivado o bloqueado.
+ */
+const INTERVALO_RENOVACION_MS = 15 * 60 * 1000;
 export const RUTA_CAMBIAR_CONTRASENA = '/cambiar-contrasena';
 export const RUTA_SIN_ACCESO = '/sin-acceso';
+
+/**
+ * La sesión no expira, sin importar el rol: es una app local de escritorio.
+ * Se guarda en sessionStorage, así dura mientras la ventana esté abierta (sobrevive a
+ * recargas) y al cerrar la app hay que volver a iniciar sesión.
+ */
+const almacen = sessionStorage;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -20,7 +32,7 @@ export class AuthService {
 
   private readonly _session = signal<AuthSession | null>(this.loadSession());
   private renewal$: Observable<string> | null = null;
-  private renewalTimer: ReturnType<typeof setTimeout> | null = null;
+  private renewalTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly session = this._session.asReadonly();
   readonly rol = computed(() => this._session()?.rol ?? null);
@@ -43,9 +55,11 @@ export class AuthService {
   });
 
   constructor() {
-    const token = this.getToken();
-    if (token && getTokenRemainingMs(token) > 0) {
-      this.scheduleRenewal(token);
+    // Versiones anteriores guardaban la sesión en localStorage (persistía al cerrar la app).
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    if (this._session() !== null) {
+      this.programarRenovacion();
     }
   }
 
@@ -67,18 +81,15 @@ export class AuthService {
   }
 
   logout(): void {
-    if (this.renewalTimer !== null) {
-      clearTimeout(this.renewalTimer);
-      this.renewalTimer = null;
-    }
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(SESSION_KEY);
+    this.detenerRenovacion();
+    almacen.removeItem(TOKEN_KEY);
+    almacen.removeItem(SESSION_KEY);
     this._session.set(null);
     this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return almacen.getItem(TOKEN_KEY);
   }
 
   tienePermiso(permiso: Permiso): boolean {
@@ -101,9 +112,7 @@ export class AuthService {
     if (!this.renewal$) {
       this.renewal$ = this.http.post<AuthSession>(`${this.baseUrl}/renovar`, {}).pipe(
         map(session => {
-          localStorage.setItem(TOKEN_KEY, session.token);
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-          this._session.set(session);
+          this.guardar(session);
           return session.token;
         }),
         shareReplay({ bufferSize: 1, refCount: true }),
@@ -114,36 +123,39 @@ export class AuthService {
   }
 
   private setSession(session: AuthSession): void {
-    localStorage.setItem(TOKEN_KEY, session.token);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    this._session.set(session);
-    this.scheduleRenewal(session.token);
+    this.guardar(session);
+    this.programarRenovacion();
   }
 
-  private scheduleRenewal(token: string): void {
+  private guardar(session: AuthSession): void {
+    almacen.setItem(TOKEN_KEY, session.token);
+    almacen.setItem(SESSION_KEY, JSON.stringify(session));
+    this._session.set(session);
+  }
+
+  private programarRenovacion(): void {
+    this.detenerRenovacion();
+    this.renewalTimer = setInterval(() => this.performRenewal(), INTERVALO_RENOVACION_MS);
+  }
+
+  private detenerRenovacion(): void {
     if (this.renewalTimer !== null) {
-      clearTimeout(this.renewalTimer);
+      clearInterval(this.renewalTimer);
       this.renewalTimer = null;
     }
-    const remainingMs = getTokenRemainingMs(token);
-    const delay = remainingMs - RENEWAL_THRESHOLD_MS;
-    if (delay > 0) {
-      this.renewalTimer = setTimeout(() => this.performRenewal(), delay);
-    } else if (remainingMs > 0) {
-      this.performRenewal();
-    }
   }
 
+  /**
+   * Si el backend rechaza la sesión (401) el interceptor ya cierra sesión.
+   * Cualquier otro error (p. ej. backend reiniciándose) no saca al usuario: se reintenta luego.
+   */
   private performRenewal(): void {
-    this.renewToken().subscribe({
-      next: newToken => this.scheduleRenewal(newToken),
-      error: () => this.logout(),
-    });
+    this.renewToken().subscribe({ error: () => undefined });
   }
 
   private loadSession(): AuthSession | null {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
+      const raw = almacen.getItem(SESSION_KEY);
       if (!raw) return null;
       const session: AuthSession = JSON.parse(raw);
       // Sesiones guardadas antes de los permisos por rol: obligan a iniciar sesión de nuevo.
@@ -163,24 +175,14 @@ function toBase64Utf8(value: string): string {
   return btoa(binary);
 }
 
+/** Los tokens actuales no traen `exp`; uno antiguo con `exp` vencido ya no sirve. */
 export function isTokenValid(token: string): boolean {
   try {
     const payload = JSON.parse(
       atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
     );
-    return payload.exp * 1000 > Date.now();
+    return typeof payload.exp !== 'number' || payload.exp * 1000 > Date.now();
   } catch {
     return false;
-  }
-}
-
-export function getTokenRemainingMs(token: string): number {
-  try {
-    const payload = JSON.parse(
-      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-    );
-    return payload.exp * 1000 - Date.now();
-  } catch {
-    return 0;
   }
 }

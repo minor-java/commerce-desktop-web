@@ -1,0 +1,29 @@
+<app-widget-marco
+  titulo="Horas pico"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="vacio()"
+  mensajeVacio="Sin ventas en los últimos 30 días"
+>
+  @if (pico(); as p) {
+    <span widgetAccion class="chip chip--destacado">{{ p.rango }}</span>
+  }
+
+  <ul class="barras" aria-label="Ventas por hora del día, últimos 30 días">
+    @for (b of barras(); track b.hora) {
+      <li class="col" [title]="b.detalle">
+        <span class="sr-only">{{ b.detalle }}</span>
+        <span class="pista" aria-hidden="true">
+          <span class="barra-hora" [class.barra-hora--pico]="b.pico" [style.height.%]="b.alto"></span>
+        </span>
+        <span class="etiqueta" [class.etiqueta--pico]="b.pico" aria-hidden="true">{{ b.etiqueta }}</span>
+      </li>
+    }
+  </ul>
+
+  @if (pico(); as p) {
+    <p class="nota">
+      La hora con más movimiento es {{ p.rango }} ({{ p.cantidad }} {{ p.cantidad === 1 ? 'venta' : 'ventas' }} en 30 días).
+    </p>
+  }
+</app-widget-marco>

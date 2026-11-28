@@ -159,11 +159,11 @@
 
     &.col-num,
     &.col-fecha {
-      text-align: right;
+      text-align: left;
     }
 
     &.col-accion {
-      text-align: center;
+      text-align: right;
       width: 8rem;
     }
   }
@@ -187,11 +187,11 @@
 
     &.col-num,
     &.col-fecha {
-      text-align: right;
+      text-align: left;
     }
 
     &.col-accion {
-      text-align: center;
+      text-align: right;
     }
 
     &.state-cell {
@@ -337,5 +337,28 @@
   &:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+}
+
+// Tipo de fila en "Retiros y reposiciones" (colores de estado, fijos).
+.badge-retiro {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #c2410c;
+  background: rgba(194, 65, 12, 0.08);
+
+  &--BAJA_VENCIMIENTO {
+    color: #b91c1c;
+    background: rgba(185, 28, 28, 0.08);
+  }
+
+  &--REPOSICION_PROVEEDOR {
+    color: #15803d;
+    background: rgba(21, 128, 61, 0.08);
   }
 }

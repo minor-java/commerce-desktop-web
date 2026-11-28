@@ -1,0 +1,23 @@
+@if (visible()) {
+  <app-widget-marco titulo="Ventas por usuario (mes)" [cargando]="cargando()" [error]="error()">
+    <ul class="lista" aria-label="Ventas del mes por usuario">
+      @for (f of filas(); track f.usuario.usuarioId) {
+        <li class="lista-item usuario">
+          <div class="lista-info">
+            <div class="cabecera">
+              <span class="lista-nombre">{{ f.usuario.usuario }}</span>
+              <span class="lista-valor">$&nbsp;{{ f.usuario.total | number:'1.0-0' }}</span>
+            </div>
+            <span class="barra" aria-hidden="true">
+              <span class="barra-relleno" [style.width.%]="f.porcentaje"></span>
+            </span>
+            <span class="lista-detalle">
+              {{ f.porcentaje | number:'1.0-0' }}&nbsp;% del total · {{ f.usuario.cantidad }}
+              {{ f.usuario.cantidad === 1 ? 'venta' : 'ventas' }} · ticket promedio $&nbsp;{{ f.ticket | number:'1.0-0' }}
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  </app-widget-marco>
+}

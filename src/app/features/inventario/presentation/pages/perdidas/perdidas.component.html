@@ -78,12 +78,12 @@
       <table aria-label="Historial de pérdidas de inventario">
         <thead>
           <tr>
-            <th scope="col">#</th>
+            <th scope="col" class="col-num">#</th>
             <th scope="col">Fecha</th>
             <th scope="col">Producto</th>
-            <th scope="col">Cantidad</th>
-            <th scope="col">Costo unitario</th>
-            <th scope="col">Costo total</th>
+            <th scope="col" class="col-num">Cantidad</th>
+            <th scope="col" class="col-num">Costo unitario</th>
+            <th scope="col" class="col-num">Costo total</th>
           </tr>
         </thead>
         <tbody>
@@ -94,12 +94,12 @@
           } @else {
             @for (item of items(); track item.id) {
               <tr>
-                <td>{{ item.id }}</td>
+                <td class="col-num">{{ item.id }}</td>
                 <td>{{ item.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ item.nombreProducto ?? '—' }}</td>
-                <td>{{ item.cantidad | number:'1.0-3' }}</td>
-                <td>{{ item.costoUnitario | number:'1.0-2' }}</td>
-                <td>{{ item.costoTotal | number:'1.0-2' }}</td>
+                <td class="col-num">{{ item.cantidad | number:'1.0-3' }}</td>
+                <td class="col-num">{{ item.costoUnitario | number:'1.0-2' }}</td>
+                <td class="col-num">{{ item.costoTotal | number:'1.0-2' }}</td>
               </tr>
             } @empty {
               <tr>

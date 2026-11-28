@@ -1,0 +1,37 @@
+<app-widget-marco
+  titulo="Impuestos del mes"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="!!datos() && datos()!.totales.length === 0"
+  mensajeVacio="Sin ventas gravadas este mes"
+>
+  <a widgetAccion class="enlace" routerLink="/configuracion/reporte-impuestos">Ver reporte</a>
+
+  @if (datos(); as d) {
+    <div>
+      <strong class="valor-grande">$&nbsp;{{ porPagar() | number:'1.0-0' }}</strong>
+      <p class="widget-sub">Por pagar (generado menos devuelto)</p>
+    </div>
+
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Impuesto</th>
+            <th scope="col" class="num">Base neta</th>
+            <th scope="col" class="num">Impuesto neto</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of d.totales; track t.tipo) {
+            <tr>
+              <th scope="row">{{ t.tipo }}</th>
+              <td class="num">$&nbsp;{{ t.netoBase | number:'1.0-0' }}</td>
+              <td class="num fuerte">$&nbsp;{{ t.netoImpuesto | number:'1.0-0' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-widget-marco>

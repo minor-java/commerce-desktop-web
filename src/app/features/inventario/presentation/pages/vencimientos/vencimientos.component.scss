@@ -1,0 +1,564 @@
+// Colores del semáforo: fijos (estado), no dependen del tema.
+$vencido: #b91c1c;
+$retiro: #c2410c;
+$aviso: #a16207;
+$ok: #15803d;
+$sin-fecha: #6b21a8;
+
+@mixin semaforo-colores($prefijo) {
+  #{$prefijo}--VENCIDO { --sem: #{$vencido}; }
+  #{$prefijo}--RETIRO { --sem: #{$retiro}; }
+  #{$prefijo}--AVISO { --sem: #{$aviso}; }
+  #{$prefijo}--OK { --sem: #{$ok}; }
+  #{$prefijo}--SIN_FECHA { --sem: #{$sin-fecha}; }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--color-text);
+  }
+}
+
+.reglas {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+// ── Filtros ──────────────────────────────────────────────────────────────────
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  &--activo {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface-alt));
+    font-weight: 600;
+  }
+
+  &__n {
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+}
+
+@include semaforo-colores('.chip');
+
+.buscar {
+  margin-left: auto;
+  min-width: 260px;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+}
+
+.punto {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--sem, var(--color-text-muted));
+  flex-shrink: 0;
+}
+
+// ── Tabla ────────────────────────────────────────────────────────────────────
+
+.table-wrapper {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: auto;
+  background: var(--color-surface-alt);
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    padding: 0.625rem 1rem;
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: var(--color-surface);
+    }
+  }
+
+  tbody td {
+    padding: 0.625rem 1rem;
+    color: var(--color-text);
+    vertical-align: middle;
+
+    &.state-cell {
+      text-align: center;
+      color: var(--color-text-muted);
+      padding: 2.5rem 1rem;
+    }
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .acciones {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: var(--sem);
+  white-space: nowrap;
+
+  &__detalle {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+}
+
+@include semaforo-colores('.estado');
+
+.link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.btn-tabla {
+  padding: 0.25rem 0.625rem;
+  margin-left: 0.375rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  &--peligro:hover {
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+// ── Botones ──────────────────────────────────────────────────────────────────
+
+.btn-primary,
+.btn-secundario,
+.btn-limpiar,
+.btn-danger {
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.15s, background 0.15s;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.btn-primary {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+}
+
+.btn-secundario {
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface-alt);
+  color: var(--color-accent);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-alt));
+  }
+}
+
+.btn-limpiar {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.btn-danger {
+  border: none;
+  background: var(--color-error);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
+
+// ── Modales ──────────────────────────────────────────────────────────────────
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  width: min(420px, 92vw);
+  max-height: 90vh;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+
+  &--wide {
+    width: min(600px, 92vw);
+  }
+}
+
+.modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-titulo {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.modal-sub {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.modal-body {
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-actions {
+  margin: 0.25rem -1.5rem 0;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.modal-error {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+
+.nota {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  &--corto {
+    max-width: 220px;
+  }
+}
+
+.field-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.required-mark {
+  color: var(--color-error);
+}
+
+.field-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9375rem;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  cursor: pointer;
+
+  input {
+    margin-top: 0.2rem;
+    accent-color: var(--color-accent);
+  }
+}
+
+.opciones {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  legend {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.sub-titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.lotes-producto {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+
+.lote-fila {
+  display: grid;
+  grid-template-columns: auto 6.5rem 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4375rem 0;
+  font-size: 0.875rem;
+  border-bottom: 1px dashed var(--color-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &__codigo {
+    color: var(--color-text-muted);
+  }
+
+  &__cant {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+}
+
+.vacio {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+// ── Vistas: lotes / devoluciones al proveedor ────────────────────────────────
+
+.vistas {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.vista {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: -1px;
+  padding: 0.5rem 0.875rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  &--activa {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  &__n {
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: #{$retiro};
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+.filtros--dev {
+  justify-content: space-between;
+}
+
+.dev-desc {
+  max-width: 48rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.segmento {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dev-total {
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.repuesta {
+  color: #{$ok};
+  font-weight: 600;
+}
+
+.aviso {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #{$aviso};
+  border-radius: 4px;
+  background: color-mix(in srgb, #{$aviso} 10%, var(--color-surface));
+  color: var(--color-text);
+  font-size: 0.8125rem;
+}

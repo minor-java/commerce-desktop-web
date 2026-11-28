@@ -52,3 +52,26 @@
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+.card-error {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+
+.card-comp {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+
+  &--sube { color: #1f7a4d; }
+  &--baja { color: var(--color-error); }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

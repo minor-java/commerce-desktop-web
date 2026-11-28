@@ -1,4 +1,4 @@
-export type TipoMovimiento = 'ENTRADA' | 'SALIDA' | 'REVERSO';
+export type TipoMovimiento = 'ENTRADA' | 'SALIDA' | 'RETIRO' | 'REVERSO';
 
 export interface ProductoResumen {
   productoId: number;

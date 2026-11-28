@@ -24,7 +24,7 @@
         <tr>
           <th scope="col">Proveedor</th>
           <th scope="col">Fecha Registro</th>
-          <th scope="col">Total Costo</th>
+          <th scope="col" class="col-number">Total Costo</th>
         </tr>
         <tr class="filter-row">
           <th>
@@ -83,7 +83,7 @@
             >
               <td>{{ item.proveedor ?? 'Sin proveedor' }}</td>
               <td>{{ item.fechaCreacion | date:'dd/MM/yyyy, HH:mm' }}</td>
-              <td>{{ item.total | number:'1.0-2' }}</td>
+              <td class="col-number">{{ item.total | number:'1.0-2' }}</td>
             </tr>
           } @empty {
             <tr>
@@ -148,6 +148,7 @@
             <thead>
               <tr>
                 <th scope="col">Nombre</th>
+                <th scope="col">Vence / Lote</th>
                 <th scope="col" class="col-number">Cantidad</th>
                 <th scope="col" class="col-number">Costo Unitario</th>
                 <th scope="col" class="col-number">Subtotal</th>
@@ -157,13 +158,17 @@
               @for (detalle of detalles(); track detalle.id) {
                 <tr>
                   <td>{{ detalle.producto.nombre }}</td>
+                  <td>
+                    {{ detalle.fechaVencimiento ? (detalle.fechaVencimiento | date:'dd/MM/yyyy') : '—' }}
+                    @if (detalle.codigoLote) { · {{ detalle.codigoLote }} }
+                  </td>
                   <td class="col-number">{{ detalle.cantidad | number:'1.0-2' }}</td>
                   <td class="col-number">{{ detalle.costoUnitario | number:'1.0-2' }}</td>
                   <td class="col-number">{{ detalle.subtotal | number:'1.0-2' }}</td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="4" class="state-cell">Sin detalles registrados.</td>
+                  <td colspan="5" class="state-cell">Sin detalles registrados.</td>
                 </tr>
               }
             </tbody>

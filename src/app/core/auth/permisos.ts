@@ -8,6 +8,9 @@ export const PERMISOS = {
   VENTA_REGISTRAR: 'VENTA_REGISTRAR',
   VENTA_HISTORIAL: 'VENTA_HISTORIAL',
   VENTA_DEVOLUCION: 'VENTA_DEVOLUCION',
+  VENTA_DEVOLUCION_PRODUCTO: 'VENTA_DEVOLUCION_PRODUCTO',
+  // Cambio de producto (V19__cambio_producto.sql)
+  VENTA_CAMBIO_PRODUCTO: 'VENTA_CAMBIO_PRODUCTO',
   COMBO_GESTIONAR: 'COMBO_GESTIONAR',
   // Productos y Compras (V8__permisos_productos_compras.sql)
   PRODUCTO_VER: 'PRODUCTO_VER',
@@ -19,6 +22,9 @@ export const PERMISOS = {
   STOCK_VER: 'STOCK_VER',
   STOCK_VER_RESUMEN: 'STOCK_VER_RESUMEN',
   PERDIDA_GESTIONAR: 'PERDIDA_GESTIONAR',
+  // Vencimientos por lote (V16__lotes_vencimiento.sql)
+  VENCIMIENTO_VER: 'VENCIMIENTO_VER',
+  VENCIMIENTO_GESTIONAR: 'VENCIMIENTO_GESTIONAR',
   MOVIMIENTO_VER: 'MOVIMIENTO_VER',
   MOVIMIENTO_REVERSAR: 'MOVIMIENTO_REVERSAR',
   CAJA_HISTORIAL: 'CAJA_HISTORIAL',
@@ -32,6 +38,8 @@ export const PERMISOS = {
   CONFIG_IMPUESTOS: 'CONFIG_IMPUESTOS',
   CONFIG_VENTA: 'CONFIG_VENTA',
   REPORTE_IMPUESTOS: 'REPORTE_IMPUESTOS',
+  // Ventas por día (V18__reporte_ventas_dia.sql)
+  REPORTE_VENTAS_DIA: 'REPORTE_VENTAS_DIA',
   RESPALDO_CREAR: 'RESPALDO_CREAR',
   RESPALDO_RESTAURAR: 'RESPALDO_RESTAURAR',
   RESPALDO_CARGAR: 'RESPALDO_CARGAR',
@@ -55,11 +63,14 @@ export const RUTAS_INICIALES: { permiso: Permiso; ruta: string }[] = [
   { permiso: PERMISOS.CAJA_OPERAR, ruta: '/caja/caja' },
   { permiso: PERMISOS.VENTA_HISTORIAL, ruta: '/caja/historial-ventas' },
   { permiso: PERMISOS.VENTA_DEVOLUCION, ruta: '/caja/devoluciones' },
+  { permiso: PERMISOS.VENTA_DEVOLUCION_PRODUCTO, ruta: '/caja/devolucion-producto' },
+  { permiso: PERMISOS.VENTA_CAMBIO_PRODUCTO, ruta: '/caja/cambio-producto' },
   { permiso: PERMISOS.COMBO_GESTIONAR, ruta: '/caja/combos' },
   { permiso: PERMISOS.PRODUCTO_VER, ruta: '/catalogo/producto' },
   { permiso: PERMISOS.STOCK_VER, ruta: '/inventario/stock' },
   { permiso: PERMISOS.COMPRA_VER, ruta: '/inventario/compra' },
   { permiso: PERMISOS.PERDIDA_GESTIONAR, ruta: '/inventario/perdidas' },
+  { permiso: PERMISOS.VENCIMIENTO_VER, ruta: '/inventario/vencimientos' },
   { permiso: PERMISOS.MOVIMIENTO_VER, ruta: '/movimientos/movimientos' },
   { permiso: PERMISOS.CAJA_HISTORIAL, ruta: '/inventario/historial-caja' },
   { permiso: PERMISOS.CONFIG_USUARIOS, ruta: '/configuracion/usuarios' },
@@ -74,4 +85,5 @@ export const RUTAS_INICIALES: { permiso: Permiso; ruta: string }[] = [
   { permiso: PERMISOS.CONFIG_IMPUESTOS, ruta: '/configuracion/impuestos' },
   { permiso: PERMISOS.CONFIG_VENTA, ruta: '/configuracion/parametros-venta' },
   { permiso: PERMISOS.REPORTE_IMPUESTOS, ruta: '/configuracion/reporte-impuestos' },
+  { permiso: PERMISOS.REPORTE_VENTAS_DIA, ruta: '/reportes/ventas-por-dia' },
 ];

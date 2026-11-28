@@ -1,0 +1,52 @@
+<app-widget-marco
+  titulo="Métodos de pago"
+  [cargando]="cargando()"
+  [error]="error()"
+  [vacio]="vacio()"
+  [mensajeVacio]="periodo() === 'hoy' ? 'Sin ventas hoy' : 'Sin ventas este mes'"
+>
+  <div widgetAccion class="segmentado" role="group" aria-label="Periodo">
+    <button type="button" [attr.aria-pressed]="periodo() === 'hoy'" (click)="elegir('hoy')">Hoy</button>
+    <button type="button" [attr.aria-pressed]="periodo() === 'mes'" (click)="elegir('mes')">Mes</button>
+  </div>
+
+  <div class="contenido">
+    <div class="dona">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="dona-fondo" cx="50" cy="50" [attr.r]="radio" />
+        @for (s of segmentos(); track s.clave) {
+          <circle
+            class="dona-segmento"
+            cx="50"
+            cy="50"
+            [attr.r]="radio"
+            [attr.stroke]="s.color"
+            [attr.stroke-dasharray]="s.largo + ' ' + circunferencia"
+            [attr.stroke-dashoffset]="s.desfase"
+          >
+            <title>{{ s.nombre }}: {{ s.porcentaje | number:'1.0-0' }} %</title>
+          </circle>
+        }
+      </svg>
+      <div class="dona-centro">
+        <strong>$&nbsp;{{ total() | number:'1.0-0' }}</strong>
+        <span>{{ periodo() === 'hoy' ? 'hoy' : 'en el mes' }}</span>
+      </div>
+    </div>
+
+    <ul class="lista leyenda" aria-label="Ventas por método de pago">
+      @for (s of segmentos(); track s.clave) {
+        <li class="lista-item">
+          <span class="punto" [style.background]="s.color" aria-hidden="true"></span>
+          <div class="lista-info">
+            <span class="lista-nombre">{{ s.nombre }}</span>
+            <span class="lista-detalle">
+              {{ s.cantidad | number:'1.0-0' }} {{ s.cantidad === 1 ? 'venta' : 'ventas' }} · {{ s.porcentaje | number:'1.0-0' }}&nbsp;%
+            </span>
+          </div>
+          <span class="lista-valor">$&nbsp;{{ s.total | number:'1.0-0' }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</app-widget-marco>
